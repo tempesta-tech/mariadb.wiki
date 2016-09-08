@@ -25,10 +25,10 @@ Bugfix releases are fixated inside release branches as tags with minor version c
 
 ### Developer branches
 
-Any developer can have his own personal fork where he can create as many branches as he wants. He can then issue pull requests to merge his branch into trunk. Commits that break the integrity of product (produce compilation or runtime errors) should go to private branch as a part of some development task. Upon task completion before merging branch into trunk these conditions must be met:
+Any developer can have his own personal fork where he can create as many branches as he wants. He can then issue pull requests to merge his branch into trunk. Commits that break the integrity of the product (produce compilation or runtime errors) should go to the private branch as a part of some development task. Upon the task completion before merging branch into trunk these conditions must be met:
 
 * branch is compilable;
-* main test suite runs without errors.
+* main test suite completes without errors.
 
 Before merging branch into trunk the task author may consider asking for code review from another developer. Though, this is not obligatory and is left to the author's sole discretion whether he should take another's time or not. Unless there is an explicit request from another developer to pass the task to review upon completion.
 
