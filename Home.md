@@ -1,6 +1,6 @@
 # Development Guidelines
 ## Development branches
-### Trunk: natsys/trunk
+### Trunk: natsys/trunk *(currently df/syntax)*
 
 Main development branch. All development is accumulated into this branch.
 
