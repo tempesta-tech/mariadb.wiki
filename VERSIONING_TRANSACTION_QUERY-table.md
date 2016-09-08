@@ -76,8 +76,8 @@ we can assume that ...
 On setting `concurr_trx` we should find minimal `trx_id` and put it as first element. We should rely on the fact that all the rest elements in `concurr_trx` are greater than first element.
 
 ### Development tasks
-1. Detect if commit changes data of versioning tables
-2. Add VTQ INSERT for each such change into commit
+1. Insert record to VTQ on versioned insert/update (`insert_rec_for_system_versioning`)
+2. On commit update `commit_ts` field
 
 ### Code points
 FIXME
