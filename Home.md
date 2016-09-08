@@ -8,6 +8,10 @@ Main development branch. All development is accumulated into this branch.
 
 General fixes compatible with upstream should be merged into this branch from where upstream developers can easily pick them.
 
+### Misc features: natsys/misc
+
+All minor features not related to time-related SQL (f.ex. new option to a script) should be merged into this branch where they are left to upstream developer's consideration to accept or reject.
+
 ### Release branches
 
 Each release, i.e the version publicly used (1.0, not 0.1) should have its own branch to go through the stabilizing process (accumulate bug fixes, new features are generally prohibited). Release branches are named like this:
