@@ -26,7 +26,7 @@ Any developer can have his own personal fork where he can create as many branche
 * branch is compilable;
 * main test suite runs without errors.
 
-Before merging branch into trunk the task author may consider asking for code review from another developer. Though, this is not obligatory and is left to the author's sole discretion whether he should take another's time or not, unless there is there is an explicit request from another developer to pass the task to review upon completion.
+Before merging branch into trunk the task author may consider asking for code review from another developer. Though, this is not obligatory and is left to the author's sole discretion whether he should take another's time or not. Unless there is an explicit request from another developer to pass the task to review upon completion.
 
 ## Coding guidelines
 
