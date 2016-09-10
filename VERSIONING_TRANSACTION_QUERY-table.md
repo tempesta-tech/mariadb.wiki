@@ -77,8 +77,8 @@ On setting `concurr_trx` we should find minimal `trx_id` and put it as first ele
 
 ### Development tasks
 1. Insert record to VTQ on first versioned insert/update (`insert_rec_for_system_versioning`)
-2. Store `commit_ts` location of inserted record
-3. On commit update `commit_ts` field from stored location
+2. Store `commit_ts` locations of inserted record (both clustered index and REDO log locations must be stored)
+3. On commit update `commit_ts` field from stored locations
 
 ### Code points
 FIXME
