@@ -34,10 +34,6 @@ Before merging the task into trunk multiple commits should be united into single
  
 Before merging the task into trunk the author may consider asking for code review from another developer. Though, this is not obligatory and is left to the author's sole discretion, it is good manners to do so if changes are done to another's code.
 
-## Coding guidelines
-
-All code committed to trunk should conform to [MySQL General Development Guidelines](https://dev.mysql.com/doc/internals/en/general-development-guidelines.html).
-
 ## Links
 * [TR: SQL support for time-related information (PDF)](http://jtc1sc32.org/doc/N2401-2450/32N2439-text_for_ballot-PDTR_19075-2.pdf)
 * [MySQL Internals Manual](https://dev.mysql.com/doc/internals/en/)
