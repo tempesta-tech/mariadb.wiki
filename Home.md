@@ -30,7 +30,9 @@ Any developer can have his own personal fork where he can create as many branche
 * branch is compilable;
 * main test suite completes without errors.
 
-Before merging branch into trunk the task author may consider asking for code review from another developer. Though, this is not obligatory and is left to the author's sole discretion whether it is required to involve other people or not. Unless there is an explicit request from another developer to pass the task to review upon completion.
+Before merging the task into trunk multiple commits should be united into single commit (see `git merge --squash`). This single commit can be put into another local branch from where pull request will be issued.
+ 
+Before merging the task into trunk the author may consider asking for code review from another developer. Though, this is not obligatory and is left to the author's sole discretion, it is good manners to do so if changes are done to another's code.
 
 ## Coding guidelines
 
