@@ -34,6 +34,10 @@ Before merging the task into trunk multiple commits should be united into single
  
 Before merging the task into trunk the author may consider asking for code review from another developer. Though, this is not obligatory and is left to the author's sole discretion, it is good manners to do so if changes are done to another's code.
 
+## Naming convention
+### System versioning prefix
+All global functions or *common class* methods as well as global variables or *common class* data members that are used exclusively for system versioning begin with prefix **vers_**. Exception is done for names that contain explicit notion of system versioning, f.ex.: `versioned()`.
+
 ## Links
 * [TR: SQL support for time-related information (PDF)](http://jtc1sc32.org/doc/N2401-2450/32N2439-text_for_ballot-PDTR_19075-2.pdf)
 * [MySQL Internals Manual](https://dev.mysql.com/doc/internals/en/)
