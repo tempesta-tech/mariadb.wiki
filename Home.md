@@ -42,7 +42,10 @@ All global functions or *common class* methods as well as global variables or *c
 The following prefices should be used in commit messages:
 
 #### `Tests: `
-When modification is done on tests only. 
+When modification is done on tests only.
+
+## Coding guidelines
+All code committed to trunk should conform to [MySQL General Development Guidelines](https://dev.mysql.com/doc/internals/en/general-development-guidelines.html).
 
 ## Links
 * [TR: SQL support for time-related information (PDF)](http://jtc1sc32.org/doc/N2401-2450/32N2439-text_for_ballot-PDTR_19075-2.pdf)
