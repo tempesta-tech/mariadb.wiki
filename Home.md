@@ -38,6 +38,12 @@ Before merging the task into trunk the author may consider asking for code revie
 ### System versioning prefix
 All global functions or *common class* methods as well as global variables or *common class* data members that are used exclusively for system versioning begin with prefix **vers_**. Exception is done for names that contain explicit notion of system versioning, f.ex.: `versioned()`.
 
+## Commit messages
+The following prefices should be used in commit messages:
+
+#### `Tests: `
+When modification is done on tests only. 
+
 ## Links
 * [TR: SQL support for time-related information (PDF)](http://jtc1sc32.org/doc/N2401-2450/32N2439-text_for_ballot-PDTR_19075-2.pdf)
 * [MySQL Internals Manual](https://dev.mysql.com/doc/internals/en/)
