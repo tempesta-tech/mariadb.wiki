@@ -44,6 +44,9 @@ The following prefices should be used in commit messages:
 #### `Tests: `
 When modification is done on tests only.
 
+#### `Style: `
+When modification is done on style only (formatting, renaming, etc.).
+
 ## Coding guidelines
 All code committed to trunk should conform to [MySQL General Development Guidelines](https://dev.mysql.com/doc/internals/en/general-development-guidelines.html).
 
