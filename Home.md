@@ -41,11 +41,11 @@ All global functions or *common class* methods as well as global variables or *c
 ## Commit messages
 The following prefices should be used in commit messages:
 
-#### `Style: `
-When modification is done on style only (formatting, renaming, etc.).
-
 #### `Scripts: `
 When modification is done on scripts only.
+
+#### `Style: `
+When modification is done on style only (formatting, renaming, etc.).
 
 #### `Tests: `
 When modification is done on tests only.
