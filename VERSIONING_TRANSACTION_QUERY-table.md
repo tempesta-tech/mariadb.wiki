@@ -83,6 +83,17 @@ On setting `concurr_trx` we should find minimal `trx_id` and put it as first ele
 ### Code points
 FIXME
 
+### Related API
+#### fill_record_n_invoke_before_triggers()
+>   Fill fields in list with values from the list of items and invoke
+  before triggers.
+
+#### row_mysql_store_col_in_innobase_format()
+> Stores a non-SQL-NULL field given in the MySQL format in the InnoDB format.
+The counterpart of this function is row_sel_field_store_in_mysql_format() in
+row0sel.cc.
+@return	up to which byte we used buf in the conversion */
+
 ## Table access
 ### Code points
 FIXME
