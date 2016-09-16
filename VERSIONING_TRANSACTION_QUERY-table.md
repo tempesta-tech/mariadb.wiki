@@ -116,6 +116,9 @@ row0sel.cc.
   ...
 ```
 
+#### use_all_columns()
+Sets `read_set` and `write_set` to ON for all columns.
+
 ## Table access
 ### Code points
 FIXME
