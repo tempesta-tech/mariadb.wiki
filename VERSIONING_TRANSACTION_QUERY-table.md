@@ -94,6 +94,28 @@ The counterpart of this function is row_sel_field_store_in_mysql_format() in
 row0sel.cc.
 @return	up to which byte we used buf in the conversion */
 
+#### From `handler.h`:
+```
+  TableRecordFormat
+  =================
+  [Warning: this description is work in progress and may be incomplete]
+  The table record is stored in a fixed-size buffer:
+
+    record: null_bytes, column1_data, column2_data, ...
+
+  The offsets of the parts of the buffer are also fixed: every column has
+  an offset to its column{i}_data, and if it is nullable it also has its own
+  bit in null_bytes.
+
+  The record buffer only includes data about columns that are marked in the
+  relevant column set (table->read_set and/or table->write_set, depending on
+  the situation).
+  <not-sure>It could be that it is required that null bits of non-present
+  columns are set to 1</not-sure>
+
+  ...
+```
+
 ## Table access
 ### Code points
 FIXME
