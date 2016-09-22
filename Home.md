@@ -41,6 +41,12 @@ All global functions or *common class* methods as well as global variables or *c
 ## Commit messages
 The following prefices should be used in commit messages:
 
+#### `SQL: `
+For modifications on SQL layer.
+
+#### `InnoDB: `
+For modifications on InnoDB layer.
+
 #### `Scripts: `
 When modification is done on scripts only.
 
