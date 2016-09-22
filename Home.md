@@ -1,16 +1,20 @@
 # Development Guidelines
 ## Development branches
-### Trunk: natsys/trunk
-
+### Trunk
+#### natsys/trunk
 Main development branch. All development is accumulated into this branch.
 
-### Upstream fixes: natsys/upstream
-
+### Upstream fixes
+#### natsys/upstream
 General fixes compatible with upstream should be merged into this branch from where upstream developers can easily pick them.
 
-### Misc features: natsys/misc
-
+### Misc features
+#### natsys/misc
 All minor features not related to time-related SQL (f.ex. new option to a script) should be merged into this branch where they are left to upstream developer's consideration to accept or reject.
+
+### Temporary ajustments
+#### natsys/temp
+Adjustments that should be reverted back on upstream merge. F.ex. disabled tests.
 
 ### Release branches
 
