@@ -52,7 +52,7 @@ For modifications on SQL layer.
 For modifications on InnoDB layer.
 
 #### `Scripts: `
-When modification is done on scripts only.
+When modification is done on scripts only. Configuration files also fall to this category.
 
 #### `Style: `
 When modification is done on style only (formatting, renaming, etc.).
