@@ -48,7 +48,7 @@ The following prefices should be used in commit messages:
 #### `SQL: `
 For modifications on SQL layer.
 
-#### `InnoDB: `
+#### `IB: `
 For modifications on InnoDB layer.
 
 #### `Scripts: `
