@@ -13,7 +13,7 @@ General fixes compatible with upstream should be merged into this branch from wh
 All minor features not related to time-related SQL (f.ex. new option to a script) should be merged into this branch where they are left to upstream developer's consideration to accept or reject.
 
 ### Temporary ajustments
-#### natsys/temp
+#### natsys/undo
 Adjustments that should be reverted back on upstream merge. F.ex. disabled tests.
 
 ### Release branches
