@@ -4,6 +4,10 @@
 #### natsys/trunk
 Main development branch. All development is accumulated into this branch.
 
+### Trunk root
+#### natsys/root
+Upstream branch on which trunk is based. Updated when upstream commits are merged to trunk.
+
 ### Upstream fixes
 #### natsys/upstream
 General fixes compatible with upstream should be merged into this branch from where upstream developers can easily pick them.
@@ -18,7 +22,7 @@ Adjustments that should be reverted back on upstream merge. F.ex. disabled tests
 
 ### Release branches
 
-Each release, i.e the version publicly used (1.0, not 0.1) should have its own branch to go through the stabilizing process (accumulate bug fixes, new features are generally prohibited). Release branches are named like this:
+Each release, i.e the version publicly used should have its own branch to go through the stabilizing process (accumulate bug fixes, new features are generally prohibited). Release branches are named like this:
 
 ```
 natsys/1.0
