@@ -7,7 +7,7 @@ This is a module that introduces two new *global* variables:
 
     * Every newly create table is created as system versioned with default `Sys_start` and `Sys_end` fields.
 
-2. `default_versioning_hidden=<ON|OFF`
+2. `default_versioning_hidden=<ON|OFF>`
 
     * This flag isn't implemented yet!
 
