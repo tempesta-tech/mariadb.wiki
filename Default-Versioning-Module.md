@@ -11,7 +11,7 @@ This is a module that introduces two new *global* variables:
 
     * This flag isn't implemented yet!
 
-    * Hides fields related to System Versioning in commands like: `SHOW CREATE TABLE` or `DESCRIBE ...` .
+    * Hides fields related to System Versioning in statements like: `SHOW CREATE TABLE` or `DESCRIBE ...` .
 
     * The fact that certain fields are missing in the output of such statements may be confusing so use this flag with extreme care.
 
