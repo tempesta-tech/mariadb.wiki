@@ -13,7 +13,7 @@ This is a module that introduces two new *global* variables:
 
     * Hides fields related to System Versioning in commands like: `SHOW CREATE TABLE` or `DESCRIBE ...` .
 
-    * The fact that certain fields are iissing in the output of such statements may be confusing so use this flag with extreme care.
+    * The fact that certain fields are missing in the output of such statements may be confusing so use this flag with extreme care.
 
 When module is loaded then both flags become `ON`, when module is unloaded then both flags become `OFF` and they cannot be displayed or changed, until the module is loaded again.
 
