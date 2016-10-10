@@ -9,6 +9,8 @@ This is a module that introduces two new *global* variables:
 
 2. `default_versioning_hidden=<ON|OFF`
 
+    * This flag isn't implemented yet!
+
     * Hides fields related to System Versioning in commands like: `SHOW CREATE TABLE` or `DESCRIBE ...` .
 
     * The fact that certain fields are iissing in the output of such statements may be confusing so use this flag with extreme care.
