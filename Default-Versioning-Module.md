@@ -1,3 +1,6 @@
+Description
+===========
+
 This is a module that introduces two new *global* variables:
 
 1. `default_versioning_forced=<ON|OFF>`
@@ -31,6 +34,13 @@ this is displayed:
         `x` int(10) unsigned NOT NULL,
         ) ENGINE=MyISAM DEFAULT CHARSET=latin1
 
+
+Location
+========
+
+Source of module is located at:
+
+    plugin/default_versioning/...
 
 Compilation
 ===========
