@@ -55,8 +55,8 @@ So commands to compile MariaDB may look this way:
     mariadb_10.2/build $ cmake -DCMAKE_INSTALL_PREFIX:STRING=/opt/mariadb-10.2  -DCMAKE_BUILD_TYPE:STRING=Debug  -DCMAKE_CXX_FLAGS_DEBUG:STRING="-g -O0"   -DCMAKE_C_FLAGS_DEBUG:STRING="-g -O0" -D SECURITY_HARDENED:BOOL=FALSE -DWITH_DEBUG=true -DPLUGIN_TOKUDB:STRING=NO -DPLUGIN_INNOBASE:STRING=STATIC -DPLUGIN_XTRADB:STRING=DYNAMIC -DWITH_INNOBASE_STORAGE_ENGINE:INTERNAL=ON -DPLUGIN_DEFAULT_VERSIONING:STRING=DYNAMIC ..
     mariadb_10.2/build $ make install
 
-Testing of the module
-=====================
+Testing
+=======
 
 After MariaDB is compiled, run:
 
