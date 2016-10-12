@@ -40,4 +40,4 @@
 
 ## Rules of ordering
 1. If two RR transactions run concurrently, order of them doesn't matter;
-2. If in two concurrent transaction RC finishes second, then it goes second.
+2. If in two concurrent transactions RC finishes second, then it goes second.
