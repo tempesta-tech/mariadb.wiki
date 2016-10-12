@@ -4,7 +4,7 @@
 3. rrA or rrB finished
 4. rrB or rrA finished
 
-A and B don't see each other => order doesn't matter
+#### A and B don't see each other => order doesn't matter
 
 ### Case 1, pure RC
 1. rcA started
@@ -12,7 +12,7 @@ A and B don't see each other => order doesn't matter
 3. rcA finished
 4. rcB finished
 
-B sees A => A, B
+#### B sees A => A, B
 
 ### Case 2, pure RC
 1. rcA started
@@ -20,4 +20,24 @@ B sees A => A, B
 3. rcB finished
 4. rcA finished
 
-A sees B => B, A
+#### A sees B => B, A
+
+### Case 3, mixed
+1. rrA started
+2. rcB started
+3. rcB finished
+4. rrA finished
+
+#### A and B don't see each other => order doesn't matter
+
+### Case 4, mixed
+1. rrA started
+2. rcB started
+3. rrA finished
+4. rcB finished
+
+#### B sees A => A, B
+
+## Rules of ordering
+1. If two RR transactions run concurrently, order of them doesn't matter;
+2. If in two concurrent transaction RC finishes second, then it goes second.
