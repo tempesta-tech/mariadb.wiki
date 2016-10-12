@@ -1,0 +1,23 @@
+### Case 0, pure RR
+1. rrA started
+2. rrB started
+3. rrA or rrB finished
+4. rrB or rrA finished
+
+A and B don't see each other => order doesn't matter
+
+### Case 1, pure RC
+1. rcA started
+2. rcB started
+3. rcA finished
+4. rcB finished
+
+B sees A => A, B
+
+### Case 2, pure RC
+1. rcA started
+2. rcB started
+3. rcB finished
+4. rcA finished
+
+A sees B => B, A
