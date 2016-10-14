@@ -64,6 +64,9 @@ When modification is done on style only (formatting, renaming, etc.).
 #### `Tests: `
 When modification is done on tests only.
 
+## Misc
+When developing a new feature contribute tests for that feature too. But put feature and tests in a different commits.
+
 ## Coding guidelines
 All code committed to trunk should conform to [MySQL General Development Guidelines](https://dev.mysql.com/doc/internals/en/general-development-guidelines.html).
 
