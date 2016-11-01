@@ -29,7 +29,7 @@ begin
         return true;
     end if;
 
-    # Concurrent transactions: TX1 committed after TX0 and it is Read Committed
+    # Concurrent transactions: TX1 committed after TX0 and TX1 is Read Committed
     if COMMIT_ID1 > COMMIT_ID0 and TRANS_TYPE1 = 'RC' then
         return true;
     end if;
