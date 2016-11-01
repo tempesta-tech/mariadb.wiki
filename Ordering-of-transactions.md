@@ -1,3 +1,7 @@
+### Definintion
+* RR: Repeatable Read, transaction opens Read View at first read;
+* RC: Read Committed, transaction opens Read View at each read.
+
 ### Case 0, pure RR
 1. rrA started
 2. rrB started
