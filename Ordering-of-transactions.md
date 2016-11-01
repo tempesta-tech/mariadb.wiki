@@ -62,12 +62,18 @@ end
 
 1. Get latest commit not later than **T0** *(latest_trx, latest_commit)*:
     ```sql
-    select TRX_ID, max(COMMIT_ID) from VTQ where COMMIT_TS <= T0 into (latest_trx, latest_commit);
+    select TRX_ID, max(COMMIT_ID)
+    from VTQ
+    where COMMIT_TS <= T0
+    into (latest_trx, latest_commit);
     ```
 
 2. Select records in queried table which transaction was before or was **latest_trx** and made defunct by transaction after **latest_test**:
     ```sql
-    select * from versioned where TRX_SEES_EQ(latest_trx, sys_trx_start) and TRX_SEES(sys_trx_end, latest_trx);
+    select *
+    from versioned
+    where
+        TRX_SEES_EQ(latest_trx, sys_trx_start) and TRX_SEES(sys_trx_end, latest_trx);
     ```
 
 ## Ordering of concurrent transactions
