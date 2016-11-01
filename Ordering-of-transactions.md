@@ -1,3 +1,16 @@
+## VTQ table
+* TRX_ID
+* COMMIT_ID
+* TRANSACTION_TYPE
+* BEGIN_TS
+* COMMIT_TS
+
+## SELECT algorithms
+### SELECT FROM versioned AS OF TIMESTAMP ts0
+1. select max(COMMIT_ID) from VTQ where COMMIT_TS < ts0 into max_commit;
+2. select * from versioned where commit_id(sys_trx_end) <= max_commit;
+
+## Ordering of concurrent transactions
 ### Definintion
 * RR: Repeatable Read, transaction opens Read View at first read;
 * RC: Read Committed, transaction opens Read View at each read.
