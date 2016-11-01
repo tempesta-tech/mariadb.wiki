@@ -1,29 +1,65 @@
 ## VTQ table
 * TRX_ID
 * COMMIT_ID
-* TRANSACTION_TYPE: **RR** for Repeatable Read, **RC** for Read Committed;
+* TRANS_TYPE: **RR** for Repeatable Read, **RC** for Read Committed;
 * BEGIN_TS
 * COMMIT_TS
 
-## SELECT algorithms
+## Algorithms
 ### Functions
+#### VTQ_COMMIT_ID(TX0)
+Return COMMIT_ID by TRX_ID from VTQ.
+
+#### VTQ_TRANS_TYPE(TX0)
+Return TRANS_TYPE by TRX_ID from VTQ.
+
 #### TRX_SEES(TX1, TX0)
-Returns **true** if **TX1** sees **TX0** and **TX1** != **TX0**.
+Return **true** if **TX1** sees **TX0** and **TX1** != **TX0**.
+
 ```sql
 create function TRX_SEES(TRX_ID1 bigint unsigned, TRX_ID0 bigint unsigned)
 returns bool
 begin
-    declare COMMIT_ID1 bigint unsigned default COMMIT_ID(TRX_ID1);
-    declare COMMIT_ID0 bigint unsigned default COMMIT_ID(TRX_ID0);
-    declare TRANS_TYPE1 enum('RR', 'RC') default TRANSACTION_TYPE(TRX_ID1);
-    declare TRANS_TYPE0 enum('RR', 'RC') default TRANSACTION_TYPE(TRX_ID0);
+    declare COMMIT_ID1 bigint unsigned default VTQ_COMMIT_ID(TRX_ID1);
+    declare COMMIT_ID0 bigint unsigned default VTQ_COMMIT_ID(TRX_ID0);
+    declare TRANS_TYPE1 enum('RR', 'RC') default VTQ_TRANS_TYPE(TRX_ID1);
+
+    # Trivial case: TX1 started after TX0 committed
+    if TRX_ID1 > COMMIT_ID0 then
+        return true;
+    end if;
+
+    # Concurrent transactions: TX1 committed after TX0 and it is Read Committed
+    if COMMIT_ID1 > COMMIT_ID0 and TRANS_TYPE1 = 'RC' then
+        return true;
+    end if;
+
+    # All other cases: TX1 does not see TX0
+    return false;
 end
 ```
 
 #### TRX_SEES_EQ(TX1, TX0)
-Returns **true** if **TX1** sees **TX0** or **TX1** == **TX0**.
+Return **true** if **TX1** sees **TX0** or **TX1** == **TX0**.
 
-### `select from versioned as of timestamp T0`
+```sql
+create function TRX_SEES_EQ(TRX_ID1 bigint unsigned, TRX_ID0 bigint unsigned)
+returns bool
+begin
+    # Trivial case: TX1 is TX0
+    if TRX_ID1 = TRX_ID0 then
+        return true;
+    end if;
+
+    # All other cases: call TRX_SEES()
+    return TRX_SEES(TRX_ID1, TRX_ID0);
+end
+```
+
+### SELECT algorithms
+#### AS OF query
+`select from versioned as of timestamp T0`
+
 1. Get latest commit not later than **T0** *(latest_trx, latest_commit)*:
     ```sql
     select TRX_ID, max(COMMIT_ID) from VTQ where COMMIT_TS <= T0 into (latest_trx, latest_commit);
