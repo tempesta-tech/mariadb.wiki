@@ -12,7 +12,7 @@
     select max(COMMIT_ID) from VTQ where COMMIT_TS <= T0 into latest_commit;
     ```
 
-2. Select all records in queried table which was committed before or at **latest_commit** and made defunct after **latest_commit**:
+2. Select records in queried table which was committed before or at **latest_commit** and made defunct after **latest_commit**:
     ```sql
     select * from versioned where commit_id(sys_trx_start) <= latest_commit and commit_id(sys_trx_end) > latest_commit;
     ```
