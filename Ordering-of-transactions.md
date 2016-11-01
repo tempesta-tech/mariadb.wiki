@@ -1,20 +1,37 @@
 ## VTQ table
 * TRX_ID
 * COMMIT_ID
-* TRANSACTION_TYPE
+* TRANSACTION_TYPE: **RR** for Repeatable Read, **RC** for Read Committed;
 * BEGIN_TS
 * COMMIT_TS
 
 ## SELECT algorithms
+### Functions
+#### TRX_SEES(TX1, TX0)
+Returns **true** if **TX1** sees **TX0** and **TX1** != **TX0**.
+```sql
+create function TRX_SEES(TRX_ID1 bigint unsigned, TRX_ID0 bigint unsigned)
+returns bool
+begin
+    declare COMMIT_ID1 bigint unsigned default COMMIT_ID(TRX_ID1);
+    declare COMMIT_ID0 bigint unsigned default COMMIT_ID(TRX_ID0);
+    declare TRANS_TYPE1 enum('RR', 'RC') default TRANSACTION_TYPE(TRX_ID1);
+    declare TRANS_TYPE0 enum('RR', 'RC') default TRANSACTION_TYPE(TRX_ID0);
+end
+```
+
+#### TRX_SEES_EQ(TX1, TX0)
+Returns **true** if **TX1** sees **TX0** or **TX1** == **TX0**.
+
 ### `select from versioned as of timestamp T0`
-1. Get latest commit not later than **T0** *(latest_commit)*:
+1. Get latest commit not later than **T0** *(latest_trx, latest_commit)*:
     ```sql
-    select max(COMMIT_ID) from VTQ where COMMIT_TS <= T0 into latest_commit;
+    select TRX_ID, max(COMMIT_ID) from VTQ where COMMIT_TS <= T0 into (latest_trx, latest_commit);
     ```
 
-2. Select records in queried table which was committed before or at **latest_commit** and made defunct after **latest_commit**:
+2. Select records in queried table which transaction was before or was **latest_trx** and made defunct by transaction after **latest_test**:
     ```sql
-    select * from versioned where commit_id(sys_trx_start) <= latest_commit and commit_id(sys_trx_end) > latest_commit;
+    select * from versioned where TRX_SEES_EQ(latest_trx, sys_trx_start) and TRX_SEES(sys_trx_end, latest_trx);
     ```
 
 ## Ordering of concurrent transactions
