@@ -6,9 +6,16 @@
 * COMMIT_TS
 
 ## SELECT algorithms
-### SELECT FROM versioned AS OF TIMESTAMP ts0
-1. select max(COMMIT_ID) from VTQ where COMMIT_TS < ts0 into max_commit;
-2. select * from versioned where commit_id(sys_trx_end) <= max_commit;
+### `select from versioned as of timestamp T0`
+1. Get latest commit not later than **T0** *(latest_commit)*:
+    ```sql
+    select max(COMMIT_ID) from VTQ where COMMIT_TS <= T0 into latest_commit;
+    ```
+
+2. Select all records in queried table which was committed before or at **latest_commit** and made defunct after **latest_commit**:
+    ```sql
+    select * from versioned where commit_id(sys_trx_start) <= latest_commit and commit_id(sys_trx_end) > latest_commit;
+    ```
 
 ## Ordering of concurrent transactions
 ### Definintion
