@@ -58,7 +58,7 @@ end
 
 ### SELECT algorithms
 #### AS OF query
-`select from versioned as of timestamp T0`
+`select * from versioned as of timestamp T0`
 
 1. Get latest commit not later than **T0** *(latest_trx, latest_commit)*:
     ```sql
