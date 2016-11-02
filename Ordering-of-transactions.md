@@ -79,22 +79,22 @@ where
 #### AS OF query, timestamp-based
 `select * from versioned for system_time as of timestamp TS0;`
 
-1. Get latest commit not later than **TS0** *(latest_trx, latest_commit)*:
+1. Get **TRX_ID0** corresponding to latest commit not later than **TS0**:
     ```sql
     select TRX_ID, max(COMMIT_ID)
     from VTQ
     where COMMIT_TS <= TS0
-    into (latest_trx, latest_commit);
+    into (TRX_ID0, COMMIT_ID0);
     ```
-    `latest_commit` is not used in these algorithms, though it will be used in implementation as optimization of TRX_SEES function.
+    `COMMIT_ID0` is not used in these algorithms, though it is used in implementation as optimization of TRX_SEES() function.
 
     Note, that there is no need in time-jitter corrections as **COMMIT_ID** is protected from time-jitter effects. Transactions after **TS0** affected by time-jitter will have **COMMIT_ID** lower than `latest_commit` anyway.
 
-2. Use transaction-based AS OF query:
+2. Use transaction-based *AS OF* query:
     ```sql
     select *
     from versioned for system_time
-    as of transaction latest_trx;
+    as of transaction TRX_ID0;
     ```
 
 #### FROM .. TO query, transaction-based
