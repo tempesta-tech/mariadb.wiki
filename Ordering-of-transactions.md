@@ -1,9 +1,16 @@
 ## VTQ table
-* TRX_ID
-* COMMIT_ID
-* TRANS_TYPE: **RR** for Repeatable Read, **RC** for Read Committed;
-* BEGIN_TS
-* COMMIT_TS
+#### TRX_ID
+Transaction ID.
+
+#### COMMIT_ID
+Commit ID assigned to transaction by second `trx_sys_get_new_trx_id()` at commit phase. Pairs (TRX_ID, COMMIT_ID) form abstract time scale with *begin*, *commit* events strictly ordered.
+
+#### TRANS_TYPE
+Transaction type: **RR** for Repeatable Read, **RC** for Read Committed.
+
+#### BEGIN_TS
+#### COMMIT_TS
+Timestamps for *begin*, *commit* events on physical time scale. Events are loosely ordered due to time measure inaccuracy (*time jitter*).
 
 ## Algorithms
 ### Functions
