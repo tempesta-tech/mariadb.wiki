@@ -15,10 +15,10 @@ Timestamps for *begin*, *commit* events on physical time scale. Events are loose
 ## Algorithms
 ### Functions
 #### VTQ_COMMIT_ID(TRX_ID)
-Return COMMIT_ID by TRX_ID from VTQ.
+Return **COMMIT_ID** by **TRX_ID** from **VTQ**.
 
 #### VTQ_TRANS_TYPE(TRX_ID)
-Return TRANS_TYPE by TRX_ID from VTQ.
+Return **TRANS_TYPE** by **TRX_ID** from **VTQ**.
 
 #### TRX_SEES(TRX_ID1, TRX_ID0)
 Return **true** if **TX1** sees **TX0** and **TX1** != **TX0**.
