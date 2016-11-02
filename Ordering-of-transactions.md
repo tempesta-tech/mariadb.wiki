@@ -69,12 +69,12 @@ end
 
 Select records in queried table which transaction was before or was **TRX_ID0** and made defunct by transaction after **TRX_ID0**:
 
-    ```sql
-    select *
-    from versioned
-    where
-        TRX_SEES_EQ(TRX_ID0, sys_trx_start) and TRX_SEES(sys_trx_end, TRX_ID0);
-    ```
+```sql
+select *
+from versioned
+where
+    TRX_SEES_EQ(TRX_ID0, sys_trx_start) and TRX_SEES(sys_trx_end, TRX_ID0);
+```
 
 #### AS OF query, timestamp-based
 `select * from versioned for system_time as of timestamp TS0;`
