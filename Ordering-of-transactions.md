@@ -107,6 +107,16 @@ where
     TRX_SEES(TRX_ID1, sys_trx_start) and TRX_SEES_EQ(sys_trx_end, TRX_ID0);
 ```
 
+#### BETWEEN .. AND query, transaction-based
+`select * from versioned for system_time between transaction TRX_ID0 and transaction TRX_ID1;`
+
+```sql
+select *
+from versioned
+where
+    TRX_SEES_EQ(TRX_ID1, sys_trx_start) and TRX_SEES_EQ(sys_trx_end, TRX_ID0);
+```
+
 ## Ordering of concurrent transactions
 ### Definintion
 * RR: Repeatable Read, transaction opens Read View at first read;
