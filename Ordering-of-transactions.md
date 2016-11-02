@@ -127,6 +127,30 @@ select * from versioned for system_time from timestamp TS0 to timestamp TS1;
 select * from versioned for system_time between timestamp TS0 and timestamp TS1;
 ```
 
+1. Get **TRX_ID0**, earliest commit not earlier than **TS0**:
+    ```sql
+    select TRX_ID, min(COMMIT_ID)
+    from VTQ
+    where COMMIT_TS >= TS0
+    into (TRX_ID0, COMMIT_ID0);
+    ```
+
+2. Get **TRX_ID1**, latest commit not later than **TS1**:
+    ```sql
+    select TRX_ID, max(COMMIT_ID)
+    from VTQ
+    where COMMIT_TS <= TS1
+    into (TRX_ID1, COMMIT_ID1);
+    ```
+
+3. Use transaction-based *FROM .. TO* or *BETWEEN .. AND* query:
+    ```sql
+    select * from versioned for system_time from transaction TRX_ID0 to transaction TRX_ID1;
+    # or
+    select * from versioned for system_time between transaction TRX_ID0 and transaction TRX_ID1;
+    ```
+
+
 ## Ordering of concurrent transactions
 ### Definintion
 * RR: Repeatable Read, transaction opens Read View at first read;
