@@ -87,6 +87,8 @@ Select records in queried table which transaction was before or was **TRX_ID0** 
     ```
     `latest_commit` is not used in these algorithms, though it will be used in implementation as optimization of TRX_SEES function.
 
+    Note, that there is no need in time-jitter corrections as **COMMIT_ID** is protected from time-jitter effects. Transactions after **TS0** affected by time-jitter will have **COMMIT_ID** lower than `latest_commit` anyway.
+
 2. Use transaction-based AS OF query:
     ```sql
     select *
