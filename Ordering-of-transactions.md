@@ -64,23 +64,33 @@ end
 ```
 
 ### SELECT algorithms
-#### AS OF query
-`select * from versioned as of timestamp T0`
+#### AS OF query, transaction-based
+`select * from versioned as of transaction TRX_ID0;`
 
-1. Get latest commit not later than **T0** *(latest_trx, latest_commit)*:
-    ```sql
-    select TRX_ID, max(COMMIT_ID)
-    from VTQ
-    where COMMIT_TS <= T0
-    into (latest_trx, latest_commit);
-    ```
+Select records in queried table which transaction was before or was **TRX_ID0** and made defunct by transaction after **TRX_ID0**:
 
-2. Select records in queried table which transaction was before or was **latest_trx** and made defunct by transaction after **latest_test**:
     ```sql
     select *
     from versioned
     where
-        TRX_SEES_EQ(latest_trx, sys_trx_start) and TRX_SEES(sys_trx_end, latest_trx);
+        TRX_SEES_EQ(TRX_ID0, sys_trx_start) and TRX_SEES(sys_trx_end, TRX_ID0);
+
+#### AS OF query, timestamp-based
+`select * from versioned as of timestamp T0;`
+
+1. Get latest commit not later than **TS0** *(latest_trx, latest_commit)*:
+    ```sql
+    select TRX_ID, max(COMMIT_ID)
+    from VTQ
+    where COMMIT_TS <= TS0
+    into (latest_trx, latest_commit);
+    ```
+
+2. Use transaction-based AS OF query:
+    ```sql
+    select *
+    from versioned
+    as of transaction latest_trx;
     ```
 
 ## Ordering of concurrent transactions
