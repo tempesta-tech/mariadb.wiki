@@ -76,7 +76,7 @@ Select records in queried table which transaction was before or was **TRX_ID0** 
         TRX_SEES_EQ(TRX_ID0, sys_trx_start) and TRX_SEES(sys_trx_end, TRX_ID0);
 
 #### AS OF query, timestamp-based
-`select * from versioned as of timestamp T0;`
+`select * from versioned as of timestamp TS0;`
 
 1. Get latest commit not later than **TS0** *(latest_trx, latest_commit)*:
     ```sql
@@ -85,6 +85,7 @@ Select records in queried table which transaction was before or was **TRX_ID0** 
     where COMMIT_TS <= TS0
     into (latest_trx, latest_commit);
     ```
+    `latest_commit` is not used in these algorithms, though it will be used in implementation as optimization of TRX_SEES function.
 
 2. Use transaction-based AS OF query:
     ```sql
