@@ -100,7 +100,7 @@ where
 #### FROM .. TO query, transaction-based
 `select * from versioned for system_time from transaction TRX_ID0 to transaction TRX_ID1;`
 
-Select records in queried table which transaction was before TRX_ID1 and made defunct by transaction after or by TRX_ID0:
+Select records in queried table which transaction was before **TRX_ID1** and made defunct by transaction after or by **TRX_ID0**:
 
 ```sql
 select *
@@ -112,7 +112,7 @@ where
 #### BETWEEN .. AND query, transaction-based
 `select * from versioned for system_time between transaction TRX_ID0 and transaction TRX_ID1;`
 
-Select records in queried table which transaction was before or was TRX_ID1 and made defunct by transaction after or by TRX_ID0:
+Select records in queried table which transaction was before or was **TRX_ID1** and made defunct by transaction after or by **TRX_ID0**:
 
 ```sql
 select *
