@@ -121,6 +121,12 @@ where
     TRX_SEES_EQ(TRX_ID1, sys_trx_start) and TRX_SEES_EQ(sys_trx_end, TRX_ID0);
 ```
 
+#### FROM .. TO, BETWEEN .. AND queries, timestamp-based
+```sql
+select * from versioned for system_time from timestamp TS0 to timestamp TS1;
+select * from versioned for system_time between timestamp TS0 and timestamp TS1;
+```
+
 ## Ordering of concurrent transactions
 ### Definintion
 * RR: Repeatable Read, transaction opens Read View at first read;
