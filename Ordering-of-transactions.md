@@ -86,7 +86,7 @@ where
     where COMMIT_TS <= TS0
     into (TRX_ID0, COMMIT_ID0);
     ```
-    **COMMIT_ID0** is not used directly in these algorithms (since it can be acquired by **TRX_ID0**), though it is used in implementation as optimization of TRX_SEES() function.
+    **COMMIT_ID0** is not used directly in these algorithms (since it can be acquired by **TRX_ID0**), though it is used in implementation as optimization of `TRX_SEES()` function.
 
     Note, that there is no need in time-jitter corrections as **COMMIT_ID** is protected from time-jitter effects. Transactions after **TS0** affected by time-jitter will have **COMMIT_ID** lower than **COMMIT_ID0** anyway.
 
