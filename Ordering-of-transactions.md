@@ -5,8 +5,8 @@ Transaction ID.
 #### COMMIT_ID
 Commit ID assigned to transaction by second `trx_sys_get_new_trx_id()` at commit phase. Pairs (TRX_ID, COMMIT_ID) form abstract time scale with *begin*, *commit* events strictly ordered.
 
-#### TRANS_TYPE
-Transaction type: **RR** for Repeatable Read, **RC** for Read Committed.
+#### ISO_LEVEL
+Isolation level: **RR** for Repeatable Read, **RC** for Read Committed.
 
 #### BEGIN_TS
 #### COMMIT_TS
@@ -17,8 +17,8 @@ Timestamps for *begin*, *commit* events on physical time scale. Events are loose
 #### VTQ_COMMIT_ID(TRX_ID)
 Return `COMMIT_ID` by `TRX_ID` from VTQ.
 
-#### VTQ_TRANS_TYPE(TRX_ID)
-Return `TRANS_TYPE` by `TRX_ID` from VTQ.
+#### VTQ_ISO_LEVEL(TRX_ID)
+Return `ISO_LEVEL` by `TRX_ID` from VTQ.
 
 #### TRX_SEES(TRX_ID1, TRX_ID0)
 Return **true** if **TX1** sees **TX0** and **TX1** != **TX0**.
@@ -29,7 +29,7 @@ returns bool
 begin
     declare COMMIT_ID1 bigint unsigned default VTQ_COMMIT_ID(TRX_ID1);
     declare COMMIT_ID0 bigint unsigned default VTQ_COMMIT_ID(TRX_ID0);
-    declare TRANS_TYPE1 enum('RR', 'RC') default VTQ_TRANS_TYPE(TRX_ID1);
+    declare ISO_LEVEL1 enum('RR', 'RC') default VTQ_ISO_LEVEL(TRX_ID1);
 
     # Trivial case: TX1 started after TX0 committed
     if TRX_ID1 > COMMIT_ID0 then
@@ -37,7 +37,7 @@ begin
     end if;
 
     # Concurrent transactions: TX1 committed after TX0 and TX1 is Read Committed
-    if COMMIT_ID1 > COMMIT_ID0 and TRANS_TYPE1 = 'RC' then
+    if COMMIT_ID1 > COMMIT_ID0 and ISO_LEVEL1 = 'RC' then
         return true;
     end if;
 
