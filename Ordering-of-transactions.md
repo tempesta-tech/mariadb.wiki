@@ -88,6 +88,8 @@ where
     ```
     **COMMIT_ID0** is not used directly in these algorithms (since it can be acquired by **TRX_ID0**), though it is used in implementation as optimization of `TRX_SEES()` function.
 
+    If there are multiple **COMMIT_ID** at **COMMIT_TS0**, then `COMMIT_ID0 = max(COMMIT_ID)`.
+
     Note, that there is no need in time-jitter corrections as **COMMIT_ID** is protected from time-jitter effects. Transactions after **TS0** affected by time-jitter will have **COMMIT_ID** lower than **COMMIT_ID0** in any case.
 
 2. Use transaction-based *AS OF* query:
@@ -135,6 +137,8 @@ select * from versioned for system_time between timestamp TS0 and timestamp TS1;
     into (TRX_ID0, COMMIT_ID0, COMMIT_TS0);
     ```
 
+    If there are multiple **COMMIT_ID** at **COMMIT_TS0**, then `COMMIT_ID0 = min(COMMIT_ID)`.
+
 2. Get **TRX_ID1** corresponding to latest commit not later than **TS1**:
     ```sql
     select TRX_ID, COMMIT_ID, max(COMMIT_TS)
@@ -142,6 +146,8 @@ select * from versioned for system_time between timestamp TS0 and timestamp TS1;
     where COMMIT_TS <= TS1
     into (TRX_ID1, COMMIT_ID1, COMMIT_TS0);
     ```
+
+    If there are multiple **COMMIT_ID** at **COMMIT_TS0**, then `COMMIT_ID0 = max(COMMIT_ID)`.
 
 3. Use transaction-based *FROM .. TO* or *BETWEEN .. AND* query:
     ```sql
