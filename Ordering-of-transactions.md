@@ -81,10 +81,10 @@ where
 
 1. Get **TRX_ID0** corresponding to latest commit not later than **TS0**:
     ```sql
-    select TRX_ID, max(COMMIT_ID)
+    select TRX_ID, COMMIT_ID, max(COMMIT_TS)
     from VTQ
     where COMMIT_TS <= TS0
-    into (TRX_ID0, COMMIT_ID0);
+    into (TRX_ID0, COMMIT_ID0, COMMIT_TS0);
     ```
     **COMMIT_ID0** is not used directly in these algorithms (since it can be acquired by **TRX_ID0**), though it is used in implementation as optimization of `TRX_SEES()` function.
 
@@ -129,18 +129,18 @@ select * from versioned for system_time between timestamp TS0 and timestamp TS1;
 
 1. Get **TRX_ID0** corresponding to earliest commit not earlier than **TS0**:
     ```sql
-    select TRX_ID, min(COMMIT_ID)
+    select TRX_ID, COMMIT_ID, min(COMMIT_TS)
     from VTQ
     where COMMIT_TS >= TS0
-    into (TRX_ID0, COMMIT_ID0);
+    into (TRX_ID0, COMMIT_ID0, COMMIT_TS0);
     ```
 
 2. Get **TRX_ID1** corresponding to latest commit not later than **TS1**:
     ```sql
-    select TRX_ID, max(COMMIT_ID)
+    select TRX_ID, COMMIT_ID, max(COMMIT_TS)
     from VTQ
     where COMMIT_TS <= TS1
-    into (TRX_ID1, COMMIT_ID1);
+    into (TRX_ID1, COMMIT_ID1, COMMIT_TS0);
     ```
 
 3. Use transaction-based *FROM .. TO* or *BETWEEN .. AND* query:
