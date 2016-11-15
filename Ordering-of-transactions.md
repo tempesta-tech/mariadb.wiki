@@ -21,7 +21,7 @@ Return `COMMIT_ID` by `TRX_ID` from VTQ.
 Return `ISO_LEVEL` by `TRX_ID` from VTQ.
 
 #### TRX_SEES(TRX_ID1, TRX_ID0)
-Return **true** if **TX1** sees **TX0** and **TX1** != **TX0**.
+Return **true** if **TX1** sees **TX0** and **TRX_ID1** != **TRX_ID0**. Where *TX1*, *TX0* transactions corresponding to **TRX_ID1**, **TRX_ID0**.
 
 ```sql
 create function TRX_SEES(TRX_ID1 bigint unsigned, TRX_ID0 bigint unsigned)
@@ -47,7 +47,7 @@ end
 ```
 
 #### TRX_SEES_EQ(TRX_ID1, TRX_ID0)
-Return **true** if **TX1** sees **TX0** or **TX1** == **TX0**.
+Return **true** if **TX1** sees **TX0** or **TRX_ID1** == **TRX_ID0**.
 
 ```sql
 create function TRX_SEES_EQ(TRX_ID1 bigint unsigned, TRX_ID0 bigint unsigned)
