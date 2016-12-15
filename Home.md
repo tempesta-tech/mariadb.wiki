@@ -4,8 +4,8 @@
 #### natsys/trunk
 Main development branch. All development is accumulated into this branch.
 
-### Trunk root
-#### natsys/root
+### Trunk base
+#### natsys/base
 Upstream branch on which trunk is based. Updated when upstream commits are merged to trunk.
 
 ### Upstream fixes
