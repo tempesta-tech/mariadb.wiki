@@ -46,4 +46,4 @@ Or if multiple versioned tables are used:
 update V set Y= get_Y(X), Z= get_Z(X) from V inner join W on V.ID = W.V_ID for system_time all;
 ```
 
-In case of both V and W versioned, W.V_ID must be retrieved according to time of V.ID.
+In case of both V and W versioned, W record must be retrieved according to time of V record.
