@@ -1,6 +1,6 @@
 ## Dictionary
 #### Actual name
-Latest name, i.e. as of current time.
+Latest table or column name, i.e. as of current time.
 
 #### Historical name
 Name as of some time in past.
