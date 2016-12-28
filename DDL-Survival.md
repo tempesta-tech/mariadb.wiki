@@ -6,7 +6,7 @@ and RENAME TABLE.
 #### Actual name (alive name)
 Latest table or column name, i.e. as of current time.
 
-#### History modifying DDL
+#### Data-modifying DDL
 DDL operation that leads to different query to achieve same result or when same result is not possible.
 
 #### Historical name
@@ -62,14 +62,15 @@ select *,sys_trx_start,sys_trx_end from dept for system_time all;
 alter table dept drop column employees;
 
 select *,sys_trx_start,sys_trx_end from dept for system_time all;
-+----+----------------+----------------------------+----------------------------+
-| id | name           | sys_trx_start              | sys_trx_end                |
-+----+----------------+----------------------------+----------------------------+
-|  2 | ice cracking   | 2016-12-23 19:14:29.863213 | 2038-01-19 03:14:07.000000 |
-|  3 | waiters        | 2016-12-23 19:14:29.863213 | 2038-01-19 03:14:07.000000 |
-+----+----------------+----------------------------+----------------------------+
++----+----------------+-----------+---------------+----------------------+
+| id | name           | employees | sys_trx_start | sys_trx_end          |
++----+----------------+-----------+---------------+----------------------+
+|  2 | ice cracking   |         5 |         16678 | 18446744073709551615 |
+|  3 | waiters        |         8 |         16678 | 18446744073709551615 |
++----+----------------+-----------+---------------+----------------------+
 ```
-Timestamp is added to historical table name equal to its latest row operation.
+After data-modifying DDL the original `dept` table retained only alive data.
+
 ```sql
 select *,sys_trx_start,sys_trx_end from dept_20161223_191443 for system_time all;
 +----+----------------+-----------+----------------------------+----------------------------+
@@ -78,6 +79,8 @@ select *,sys_trx_start,sys_trx_end from dept_20161223_191443 for system_time all
 |  1 | lime squeezing |         3 | 2016-12-23 19:14:29.863213 | 2016-12-23 19:14:30.968774 |
 +----+----------------+-----------+----------------------------+----------------------------+
 ```
+And history along with old schema is stored in separate table with timestamped name.
+
 
 ## Part II: versioning_table_ddl
 versioning_table_ddl (VTD) tracks table schema and names changes back to past.
