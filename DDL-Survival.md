@@ -1,0 +1,217 @@
+## Dictionary
+#### Actual name
+Latest name, i.e. as of current time.
+
+#### Historical name
+Name as of some time in past.
+
+#### VTD
+Abbreviation for versioning_table_ddl (see below for description).
+
+#### VTD range
+Time range of [trx_id_start, trx_id_end) of single VTD record.
+
+#### History modifying DDL
+DDL operation that leads to different query to achieve same result or when same result is not possible.
+
+## Part I: persistent history
+Persistent history tables are created on history modifying DDL. When such operation occurs, altered table is spared from history, which is kept in separate renamed table.
+
+Example:
+```sql
+create or replace table dept (
+  id int primary key auto_increment, 
+  name varchar(255),
+  employees int
+)
+engine myisam
+with system versioning;
+
+insert into dept (name, employees) values
+  ("lime squeezing", 3),
+  ("ice cracking", 5),
+  ("waiters", 8);
+
+delete from dept where id = 1;
+select *,sys_trx_start,sys_trx_end from dept for system_time all;
++----+----------------+-----------+----------------------------+----------------------------+
+| id | name           | employees | sys_trx_start              | sys_trx_end                |
++----+----------------+-----------+----------------------------+----------------------------+
+|  1 | lime squeezing |         3 | 2016-12-23 19:14:29.863213 | 2016-12-23 19:14:30.968774 |
+|  2 | ice cracking   |         5 | 2016-12-23 19:14:29.863213 | 2016-12-23 19:14:43.376820 |
+|  3 | waiters        |         8 | 2016-12-23 19:14:29.863213 | 2038-01-19 03:14:07.000000 |
++----+----------------+-----------+----------------------------+----------------------------+
+
+alter table dept drop column employees;
+
+select *,sys_trx_start,sys_trx_end from dept for system_time all;
++----+----------------+----------------------------+----------------------------+
+| id | name           | sys_trx_start              | sys_trx_end                |
++----+----------------+----------------------------+----------------------------+
+|  3 | waiters        | 2016-12-23 19:14:29.863213 | 2038-01-19 03:14:07.000000 |
++----+----------------+----------------------------+----------------------------+
+```
+Timestamp is added to historical table name equal to its latest row operation.
+```sql
+select *,sys_trx_start,sys_trx_end from dept_20161223_191443 for system_time all;
++----+----------------+-----------+----------------------------+----------------------------+
+| id | name           | employees | sys_trx_start              | sys_trx_end                |
++----+----------------+-----------+----------------------------+----------------------------+
+|  1 | lime squeezing |         3 | 2016-12-23 19:14:29.863213 | 2016-12-23 19:14:30.968774 |
+|  2 | ice cracking   |         5 | 2016-12-23 19:14:29.863213 | 2016-12-23 19:14:43.376820 |
++----+----------------+-----------+----------------------------+----------------------------+
+```
+
+## Part II: versioning_table_ddl
+versioning_table_ddl (VTD) tracks table changes back to past.
+
+There are 3 types of operation that are tracked by VTD:
+* table rename;
+* column rename;
+* destructive schema changes.
+
+### VTD structure
+* trx_id_start: transaction which generated a table;
+* trx_id_end: transaction, which generated new version of a table;
+* old_name: original name of the table before the transaction `trx_id_start` or NULL if there were no rename;
+* name: new name of the table.
+* frm_image: blob with image of .frm file.
+* col_renames: blob with new -> old column name mappings.
+
+It the table is not dropped, the latest record in VTD stores same `frm_image` as in .frm file for that table. Thus it is possible to recover frm data from blob field if .frm file is corrupted.
+
+### Versioned `SHOW CREATE TABLE`
+
+Versioned SQL show command accepts FOR SYSTEM_TIME expression to show table state in the past from corresponding VTD record.
+
+```sql
+show create table dept for system_time as of timestamp T1;
+```
+
+### Example
+
+#### 1. Table is created:
+
+```sql
+create or replace table dept (
+  id int primary key auto_increment, 
+  name varchar(255),
+  employees int
+)
+with system versioning;
+```
+
+##### dept.frm = frm_A 
+##### VTD is empty
+
+#### 2. TRX_ID 1503, column deleted:
+```sql
+alter table dept drop column employees;
+```
+##### dept.frm = frm_B
+
+2 records added to VTD:
+
+| trx_id_start | trx_id_end | old_name | name | col_renames | frm_image |
+|--------------|------------|----------|------|-------------|-----------|
+| 0            | 1503       | NULL     | dept | NULL        | frm_A     |
+| 1503         | Inf        | NULL     | dept | NULL        | frm_B     |
+
+##### 3. TRX_ID 3750, table `dept` renamed to `dept2`:
+##### dept.frm = frm_B
+| trx_id_start | trx_id_end | old_name | name | col_renames | frm_image |
+|--------------|------------|----------|------|-------------|-----------|
+| 0            | 1503       | NULL     | dept | NULL        | frm_A     |
+| 1503         | 3750       | NULL     | dept | NULL        | frm_B     |
+| 3750         | Inf        | dept     | dept2| NULL        | frm_B     |
+
+##### 4. TRX_ID 6656, column `name` renamed to `alias`:
+##### dept.frm = frm_C
+| trx_id_start | trx_id_end | old_name | name | col_renames | frm_image |
+|--------------|------------|----------|------|-------------|-----------|
+| 0            | 1503       | NULL     | dept | NULL        | frm_A     |
+| 1503         | 3750       | NULL     | dept | NULL        | frm_B     |
+| 3750         | 6656       | dept     | dept2| NULL        | frm_B     |
+| 6656         | Inf        | NULL     | dept2| alias -> name | frm_C     |
+
+## Part III: multi-schema SELECT
+Multi-schema SELECT allows to make SELECT across multiple history points of schema change.
+
+### Name select modes
+There are 2 modes of accessing tables and columns by name from historical SELECT:
+  1. by actual name;
+  2. by historical name.
+
+#### Mode 1: by actual names.
+Uses latest names for tables and columns, contemporary to the time when SELECT is issued.
+
+0. set TRX_ID = Inf; input parameters TABLE_NAME, AS_OF_TIME;
+1. find DDL rec where trx_id_end = TRX_ID and name = TABLE_NAME;
+2. if there is no such record, if this is first iteration then use frm from file, otherwise return error;
+3. translate column names via mapping in `col_rename`;
+4. if VTQ_TIME(trx_id_start) < AS_OF_TIME then return rec;
+5. if `old_name` is not NULL, set TABLE_NAME = `old_name`;
+6. set TRX_ID = trx_id_start; goto 1.
+
+#### Example
+```sql
+select id, alias from dept2 for system_time as of transaction 1503;
+```
+Selects record with `trx_id_start` 1503 from VTD, frm_B is in effect, but column and table names are from frm_C.
+
+```sql
+select id, name from dept for system_time as of transaction 1503;
+```
+Returns error no such table `dept`.
+
+#### Mode 2: by historical names.
+Uses names for tables and columns, contemporary to the moment specified in FOR SYSTEM_TIME expression. If time range is used in FOR SYSTEM_TIME expression (FROM..TO, BETWEEN..AND), then the moment is specified by a higher boundary of that range.
+
+0. input parameters TABLE_NAME, AS_OF_TIME
+1. find DDL rec where name = TABLE_NAME and VTQ_TIME(trx_id_start) < AS_OF_TIME and AS_OF_TIME < VTQ_TIME(trx_id_end) (FIXME: closed range from which end?);
+2. return rec
+
+No column name translation needed since historical table name is used with historical column names.
+
+#### Example
+```sql
+select id, name from dept for system_time as of transaction 1503;
+```
+frm_B is in effect from time of 1503 with names for table and columns as of that time.
+
+### Historical range SELECT
+1. for each versioned table split range to array of VTD ranges;
+2. for each latest range per table expand wildcard columns ('*');
+3. make intersection of these array ranges. If intersection is not full, return error "Inexistent table T at range R";
+4. on intersection edges mark column and table name mappings if there are any at corresponding VTD edges. If the mapping is not possible, i.e. column was added or deleted, return error "Inexistent column C at range R".
+5. for each portion of intersection create corresponding versioned SELECT (preferably of mode 2.);
+6. get resultsets for each SELECT. Connect resultsets by column mappings at intersection edges into single resultset. Return final resultset.
+
+## Example
+```sql
+select * from dept2 for system_time all;
+```
+1. create ranges: (0, 1503), [1503, 3750), [3750, 6656), [6656, Inf);
+2. no need to do intersection since only one table is queried;
+3. name mappings are added: (0, 1503), [1503, 3750(dept2->dept)), [3750, 6656(alias->name)), [6656, Inf);
+4. execute selects:
+    ```sql
+    select id, alias from dept2 for system_time transaction from 6656 to Inf;
+    select id, name from dept2 for system_time transaction from 3750 to 6656;
+    select id, name from dept for system_time transaction from 1503 to 3750;
+    select id, name from dept for system_time transaction from 0 to 1503;
+    ```
+
+5. connect resultsets
+
+### Example of range intersection
+
+We have 3 tables with following ranges:
+* (0, 7), [7, 15), [15, 35), [35, Inf);
+* (0, 3), [3, 25), [25, 35), [35, Inf);
+* (0, 85), [85, Inf).
+
+For simplicity let's don't check transactions order. In this case we will have the following intersection:
+* (0, 3), [3, 7), [7, 15), [15, 25), [25, 35), [35, 85), [85, Inf).
+
+For each of these ranges we must perform it's own SELECT, thus there will be 7 selects.
