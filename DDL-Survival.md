@@ -200,7 +200,7 @@ select id, name from dept for system_time as of transaction 1503;
 frm_B is in effect from time of 1503 with names for table and columns as of that time.
 
 ### Historical range SELECT
-Historical range SELECT is `FOR SYSTEM_TIME` query that selects history range across multiple schema changes that are stored in VTD (see part II). The main difficulty with such queries is to track properly table and column renames as well as any corner cases when column is added, deleted or its type changed.
+Historical range SELECT is `FOR SYSTEM_TIME` query that selects history range across multiple schema changes that are stored in VTD (see part II). The main difficulty with such queries is to track properly table and column renames as well as any corner cases when column is added, deleted or its type changed. This is part of System Versioning 2.0.
 
 #### Cursory algorithm of historical range SELECT
 1. for each versioned table split range to array of VTD ranges;
