@@ -1,5 +1,5 @@
 ## Dictionary
-#### Actual name
+#### Actual name (alive name)
 Latest table or column name, i.e. as of current time.
 
 #### Historical name
