@@ -6,17 +6,26 @@ and RENAME TABLE.
 #### Actual name (alive name)
 Latest table or column name, i.e. as of current time.
 
+#### History modifying DDL
+DDL operation that leads to different query to achieve same result or when same result is not possible.
+
 #### Historical name
 Name as of some time in past.
+
+#### Inf
+Abbreviation for infinity. Technically a maximum possible value for `sys_trx_end`. 
+
+#### sys_trx_end
+System Versioning special field. Contains marker of record's lifetime end (TRX_ID or timestamp).
+
+#### sys_trx_start
+System Versioning special field. Contains marker of record's lifetime start (TRX_ID or timestamp).
 
 #### VTD
 Abbreviation for versioning_table_ddl (see below for description).
 
 #### VTD range
 Time range of [trx_id_start, trx_id_end) of single VTD record.
-
-#### History modifying DDL
-DDL operation that leads to different query to achieve same result or when same result is not possible.
 
 ## Part I: persistent history
 Persistent history tables are created on *history modifying DDL*. When such operation occurs all history is kept in originally schemed-table and all actual data goes to altered table. Technically history table is just renamed original table. And alive altered table as newly created table which inherited original name.
@@ -38,14 +47,18 @@ insert into dept (name, employees) values
 
 delete from dept where id = 1;
 select *,sys_trx_start,sys_trx_end from dept for system_time all;
-+----+----------------+-----------+----------------------------+----------------------------+
-| id | name           | employees | sys_trx_start              | sys_trx_end                |
-+----+----------------+-----------+----------------------------+----------------------------+
-|  1 | lime squeezing |         3 | 2016-12-23 19:14:29.863213 | 2016-12-23 19:14:30.968774 |
-|  2 | ice cracking   |         5 | 2016-12-23 19:14:29.863213 | 2038-01-19 03:14:07.000000 |
-|  3 | waiters        |         8 | 2016-12-23 19:14:29.863213 | 2038-01-19 03:14:07.000000 |
-+----+----------------+-----------+----------------------------+----------------------------+
++----+----------------+-----------+---------------+----------------------+
+| id | name           | employees | sys_trx_start | sys_trx_end          |
++----+----------------+-----------+---------------+----------------------+
+|  1 | lime squeezing |         3 |         16678 |                16684 |
+|  2 | ice cracking   |         5 |         16678 | 18446744073709551615 |
+|  3 | waiters        |         8 |         16678 | 18446744073709551615 |
++----+----------------+-----------+---------------+----------------------+
+```
 
+`FOR SYSTEM_TIME ALL` query returns whole history as well as alive data. In this example record with ID 1 was deleted by transaction 16684. Records 2 and 3 are alive, its `sys_trx_end` is equal to *infinity*.
+
+```sql
 alter table dept drop column employees;
 
 select *,sys_trx_start,sys_trx_end from dept for system_time all;
