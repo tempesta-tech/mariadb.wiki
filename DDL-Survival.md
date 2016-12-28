@@ -83,7 +83,7 @@ And history along with old schema is stored in separate table with timestamped n
 This functionality is planned for GA version. It does not assume merging of such historical tables which is subject of parts II and III below.
 
 ## Part II: versioning_table_ddl
-versioning_table_ddl (VTD) tracks table schema and names changes back to past. Parts II and III are planned for 2.0 of System Versioning.
+versioning_table_ddl (VTD) is special System Versioning table that helps to transparently traverse tables schema changes in historical queries (see part III for SELECT implementation). 
 
 There are 3 types of operation that are tracked by VTD:
 * table rename;
@@ -155,7 +155,7 @@ alter table dept drop column employees;
 | 6656         | Inf        | NULL     | dept2| alias -> name | frm_C     |
 
 ## Part III: multi-schema SELECT
-Multi-schema SELECT allows to make SELECT across multiple history points of schema change.
+Multi-schema SELECT allows to make SELECT across multiple history points of schema change. Parts II and III are planned for 2.0 of System Versioning.
 
 ### Name select modes
 There are 2 modes of accessing tables and columns by name from historical SELECT:
