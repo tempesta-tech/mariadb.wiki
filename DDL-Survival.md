@@ -37,7 +37,6 @@ create or replace table dept (
   name varchar(255),
   employees int
 )
-engine myisam
 with system versioning;
 
 insert into dept (name, employees) values
@@ -81,9 +80,10 @@ select *,sys_trx_start,sys_trx_end from dept_20161223_191443 for system_time all
 ```
 And history along with old schema is stored in separate table with timestamped name.
 
+This functionality is planned for GA version. It does not assume merging of such historical tables which is subject of parts II and III below.
 
 ## Part II: versioning_table_ddl
-versioning_table_ddl (VTD) tracks table schema and names changes back to past.
+versioning_table_ddl (VTD) tracks table schema and names changes back to past. Parts II and III are planned for 2.0 of System Versioning.
 
 There are 3 types of operation that are tracked by VTD:
 * table rename;
