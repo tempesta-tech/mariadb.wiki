@@ -1,3 +1,7 @@
+## Introduction
+DDL Survival feature allows table history to survive DDL operations like ALTER TABLE, DROP TABLE, TRUNCATE TABLE
+and RENAME TABLE.
+
 ## Dictionary
 #### Actual name (alive name)
 Latest table or column name, i.e. as of current time.
