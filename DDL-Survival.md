@@ -17,7 +17,7 @@ DDL operation that leads to different query to achieve same result or when same 
 ## Part I: persistent history
 Persistent history tables are created on *history modifying DDL*. When such operation occurs all history is kept in originally schemed-table and all actual data goes to altered table. Technically history table is just renamed original table. And alive altered table as newly created table which inherited original name.
 
-Example:
+### Example
 ```sql
 create or replace table dept (
   id int primary key auto_increment, 
