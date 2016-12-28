@@ -15,7 +15,7 @@ Time range of [trx_id_start, trx_id_end) of single VTD record.
 DDL operation that leads to different query to achieve same result or when same result is not possible.
 
 ## Part I: persistent history
-Persistent history tables are created on *history modifying DDL*. When such operation occurs all history is kept in originally schemed-table and all actual data goes to altered table. Technically, history table is just renamed original table and alive altered table as newly created table which inherited original name.
+Persistent history tables are created on *history modifying DDL*. When such operation occurs all history is kept in originally schemed-table and all actual data goes to altered table. Technically history table is just renamed original table. And alive altered table as newly created table which inherited original name.
 
 Example:
 ```sql
