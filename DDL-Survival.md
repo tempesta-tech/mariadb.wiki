@@ -63,7 +63,7 @@ select *,sys_trx_start,sys_trx_end from dept_20161223_191443 for system_time all
 ```
 
 ## Part II: versioning_table_ddl
-versioning_table_ddl (VTD) tracks table changes back to past.
+versioning_table_ddl (VTD) tracks table schema and names changes back to past.
 
 There are 3 types of operation that are tracked by VTD:
 * table rename;
