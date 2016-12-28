@@ -214,4 +214,4 @@ We have 3 tables with following ranges:
 For simplicity let's don't check transactions order. In this case we will have the following intersection:
 * (0, 3), [3, 7), [7, 15), [15, 25), [25, 35), [35, 85), [85, Inf).
 
-For each of these ranges we must perform it's own SELECT, thus there will be 7 selects.
+For each of these ranges we must perform its own SELECT, thus there will be 7 selects.
