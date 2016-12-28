@@ -83,7 +83,7 @@ And history along with old schema is stored in separate table with timestamped n
 This functionality is planned for GA version. It does not assume merging of such historical tables which is subject of parts II and III below.
 
 ## Part II: versioning_table_ddl
-versioning_table_ddl (VTD) is special System Versioning table that helps to transparently traverse tables schema changes in historical queries (see part III for SELECT implementation).
+versioning_table_ddl (VTD) is special System Versioning table that helps to transparently traverse tables schema changes in historical queries (see part III for SELECT implementation). Thus it will logically connect across time multiple history tables that were described in part I.
 
 There are 3 types of operation that are tracked by VTD:
 * table rename;
