@@ -88,7 +88,7 @@ versioning_table_ddl (VTD) tracks table schema and names changes back to past. P
 There are 3 types of operation that are tracked by VTD:
 * table rename;
 * column rename;
-* destructive schema changes.
+* any data-modifying DDL.
 
 ### VTD structure
 * trx_id_start: transaction which generated a table;
