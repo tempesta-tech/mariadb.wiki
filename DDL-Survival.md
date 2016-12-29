@@ -208,7 +208,7 @@ begin
             # and this is first iteration
             if TRX_ID = MAX_VALUE then
                 # then use frm from file
-                call USE_FRM_FROM_FILE();
+                call USE_FRM_FROM_FILE(TABLE_NAME);
                 leave DDL_SCHEMA_MODE_1_PROC;
             else
                 # otherwise raise error
