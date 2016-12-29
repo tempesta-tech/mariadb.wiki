@@ -238,7 +238,7 @@ end
 1. find DDL record where trx_id_end = TRX_ID and name = TABLE_NAME;
 2. if there is no such record, if this is first iteration then use frm from file, otherwise return error;
 3. translate column names via mapping in `col_rename`;
-4. if VTQ_TIME(trx_id_start) < AS_OF_TIME then return rec;
+4. if VTQ_COMMIT_TS(trx_id_start) < AS_OF_TIME then return record;
 5. if `old_name` is not NULL, set TABLE_NAME = `old_name`;
 6. set TRX_ID = trx_id_start; goto 1.
 
