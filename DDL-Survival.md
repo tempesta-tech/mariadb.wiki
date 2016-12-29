@@ -256,9 +256,34 @@ Returns error no such table `dept`.
 #### Mode 2: by historical names.
 Uses names for tables and columns, contemporary to the moment specified in FOR SYSTEM_TIME expression. If time range is used in FOR SYSTEM_TIME expression (FROM..TO, BETWEEN..AND), then the moment is specified by a higher boundary of that range.
 
-0. input parameters TABLE_NAME, AS_OF_TIME
-1. find DDL rec where name = TABLE_NAME and VTQ_TIME(trx_id_start) < AS_OF_TIME and AS_OF_TIME < VTQ_TIME(trx_id_end) (FIXME: closed range from which end?);
-2. return rec
+```sql
+create procedure DDL_SCHEMA_MODE_2(
+    TABLE_NAME varchar(255),
+    AS_OF_TIME timestamp(6))
+begin
+    declare TRX_ID bigint unsigned default MAX_VALUE;
+    declare FRM blob; # frm binary image
+
+    # find DDL record where trx_id_end = TRX_ID and name = TABLE_NAME
+    select frm_image
+    from DDL
+    where
+        name = TABLE_NAME and
+        VTQ_COMMIT_TS(trx_id_start) < AS_OF_TIME and
+        AS_OF_TIME <= VTQ_COMMIT_TS(trx_id_end);
+    into FRM;
+
+    if found_rows() = 0 then
+        call USE_FRM_FROM_FILE(TABLE_NAME);
+    else
+        call USE_FRM(frm);
+    end if;
+end
+```
+
+0. input parameters TABLE_NAME, AS_OF_TIME;
+1. find DDL record where name = TABLE_NAME and VTQ_COMMIT_TS(trx_id_start) < AS_OF_TIME and AS_OF_TIME <= VTQ_COMMIT_TS(trx_id_end);
+2. return record.
 
 No column name translation needed since historical table name is used with historical column names.
 
