@@ -190,8 +190,46 @@ There are 2 modes of accessing tables and columns by name from historical SELECT
 #### Mode 1: by actual names.
 Uses latest names for tables and columns, contemporary to the time when SELECT is issued.
 
-0. set TRX_ID = Inf; input parameters TABLE_NAME, AS_OF_TIME;
-1. find DDL rec where trx_id_end = TRX_ID and name = TABLE_NAME;
+##### Mode 1: Find table schema as of specific time 
+This is pseudocode close to MySQL stored procedure with some shortcuts in the sake of brevity.
+```sql
+create procedure DDL_SCHEMA_MODE_1(TABLE_NAME varchar(255), AS_OF_TIME timestamp(6), COL_NAMES array of varchar(255))
+DDL_SCHEMA_MODE_1_PROC:
+begin
+    declare TRX_ID bigint unsigned default MAX_VALUE;
+    declare COL_MAP blob; # map of varchar(255) to varchar(255)
+    declare FRM blob; # frm binary image
+    declare OLD_NAME varchar(255);
+    while true do
+    # find DDL record where trx_id_end = TRX_ID and name = TABLE_NAME
+    select sys_trx_start, col_rename, frm_image, old_name from DDL where trx_id_end = TRX_ID and name = TABLE_NAME into TRX_ID, COL_MAP, FRM, OLD_NAME;
+    # if there is no such record
+    if found_rows() = 0 then
+        # and this is first iteration
+        if TRX_ID = MAX_VALUE then
+            # then use frm from file
+            call USE_FRM_FROM_FILE();
+            leave DDL_SCHEMA_MODE_1_PROC;
+        else
+            # otherwise raise error
+            call RAISE_ERROR(DDL_CORRUPTED);
+            leave DDL_SCHEMA_MODE_1_PROC;
+        end if;
+    end if;
+    # translate column names via mapping in `col_rename`
+    set COL_NAMES= TRANSLATE_COL_NAMES(COL_NAMES, COL_MAP);
+    if VTQ_COMMIT_TS(trx_id_start) < AS_OF_TIME then
+        call USE_FRM(frm);
+        leave DDL_SCHEMA_MODE_1_PROC;
+    end if;
+    if not is_null(OLD_NAME) then
+        set TABLE_NAME= OLD_NAME;
+    end if;
+    end while;
+end
+```
+0. define variables: TRX_ID = Inf, input parameters: TABLE_NAME, AS_OF_TIME;
+1. find DDL record where trx_id_end = TRX_ID and name = TABLE_NAME;
 2. if there is no such record, if this is first iteration then use frm from file, otherwise return error;
 3. translate column names via mapping in `col_rename`;
 4. if VTQ_TIME(trx_id_start) < AS_OF_TIME then return rec;
