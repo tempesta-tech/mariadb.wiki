@@ -127,7 +127,6 @@ show create table dept;
 | dept  | CREATE TABLE `dept` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `name` varchar(255) DEFAULT NULL,
-  `employees` int(11) DEFAULT NULL,
   `sys_trx_start` bigint(20) unsigned GENERATED ALWAYS AS ROW START,
   `sys_trx_end` bigint(20) unsigned NOT NULL GENERATED ALWAYS AS ROW END,
   PRIMARY KEY (`id`,`sys_trx_end`),
