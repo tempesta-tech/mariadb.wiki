@@ -202,7 +202,10 @@ begin
     declare OLD_NAME varchar(255);
     while true do
         # find DDL record where trx_id_end = TRX_ID and name = TABLE_NAME
-        select sys_trx_start, col_rename, frm_image, old_name from DDL where trx_id_end = TRX_ID and name = TABLE_NAME into TRX_ID, COL_MAP, FRM, OLD_NAME;
+        select sys_trx_start, col_rename, frm_image, old_name
+        from DDL
+        where trx_id_end = TRX_ID and name = TABLE_NAME
+        into TRX_ID, COL_MAP, FRM, OLD_NAME;
         # if there is no such record
         if found_rows() = 0 then
             # and this is first iteration
