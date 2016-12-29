@@ -190,7 +190,7 @@ There are 2 modes of accessing tables and columns by name from historical SELECT
 #### Mode 1: by actual names.
 Uses latest names for tables and columns, contemporary to the time when SELECT is issued.
 
-##### Mode 1: Find table schema as of specific time 
+##### Find table schema as of specific time 
 This is pseudocode close to MySQL stored procedure with some shortcuts in the sake of brevity.
 ```sql
 create procedure DDL_SCHEMA_MODE_1(TABLE_NAME varchar(255), AS_OF_TIME timestamp(6), COL_NAMES array of varchar(255))
