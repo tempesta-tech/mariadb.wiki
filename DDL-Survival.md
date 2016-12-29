@@ -80,7 +80,7 @@ select *,sys_trx_start,sys_trx_end from dept_20161223_191443 for system_time all
 ```
 And history along with old schema is stored in separate table with timestamped name.
 
-This functionality is planned for GA version. It does not assume merging of such historical tables which is subject of parts II and III below.
+*This functionality is planned for GA version. It does not assume merging of such historical tables which is subject of parts II and III below.*
 
 ## Part II: versioning_table_ddl
 versioning_table_ddl (VTD) is special System Versioning table that helps to transparently traverse tables schema changes in historical queries (see part III for SELECT implementation). Thus it will logically connect across time multiple history tables that were described in part I.
@@ -180,7 +180,7 @@ show create table dept;
 ```
 
 ## Part III: multi-schema SELECT
-Multi-schema SELECT allows to make SELECT across multiple history points of schema change. Parts II and III are planned for 2.0 of System Versioning.
+Multi-schema SELECT allows to make SELECT across multiple history points of schema change. *Parts II and III are planned for 2.0 of System Versioning.*
 
 ### Name select modes
 There are 2 modes of accessing tables and columns by name from historical SELECT:
