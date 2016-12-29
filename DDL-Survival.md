@@ -201,30 +201,30 @@ begin
     declare FRM blob; # frm binary image
     declare OLD_NAME varchar(255);
     while true do
-    # find DDL record where trx_id_end = TRX_ID and name = TABLE_NAME
-    select sys_trx_start, col_rename, frm_image, old_name from DDL where trx_id_end = TRX_ID and name = TABLE_NAME into TRX_ID, COL_MAP, FRM, OLD_NAME;
-    # if there is no such record
-    if found_rows() = 0 then
-        # and this is first iteration
-        if TRX_ID = MAX_VALUE then
-            # then use frm from file
-            call USE_FRM_FROM_FILE();
-            leave DDL_SCHEMA_MODE_1_PROC;
-        else
-            # otherwise raise error
-            call RAISE_ERROR(DDL_CORRUPTED);
+        # find DDL record where trx_id_end = TRX_ID and name = TABLE_NAME
+        select sys_trx_start, col_rename, frm_image, old_name from DDL where trx_id_end = TRX_ID and name = TABLE_NAME into TRX_ID, COL_MAP, FRM, OLD_NAME;
+        # if there is no such record
+        if found_rows() = 0 then
+            # and this is first iteration
+            if TRX_ID = MAX_VALUE then
+                # then use frm from file
+                call USE_FRM_FROM_FILE();
+                leave DDL_SCHEMA_MODE_1_PROC;
+            else
+                # otherwise raise error
+                call RAISE_ERROR(DDL_CORRUPTED);
+                leave DDL_SCHEMA_MODE_1_PROC;
+            end if;
+        end if;
+        # translate column names via mapping in `col_rename`
+        set COL_NAMES= TRANSLATE_COL_NAMES(COL_NAMES, COL_MAP);
+        if VTQ_COMMIT_TS(trx_id_start) < AS_OF_TIME then
+            call USE_FRM(frm);
             leave DDL_SCHEMA_MODE_1_PROC;
         end if;
-    end if;
-    # translate column names via mapping in `col_rename`
-    set COL_NAMES= TRANSLATE_COL_NAMES(COL_NAMES, COL_MAP);
-    if VTQ_COMMIT_TS(trx_id_start) < AS_OF_TIME then
-        call USE_FRM(frm);
-        leave DDL_SCHEMA_MODE_1_PROC;
-    end if;
-    if not is_null(OLD_NAME) then
-        set TABLE_NAME= OLD_NAME;
-    end if;
+        if not is_null(OLD_NAME) then
+            set TABLE_NAME= OLD_NAME;
+        end if;
     end while;
 end
 ```
