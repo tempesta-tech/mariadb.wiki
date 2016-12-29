@@ -264,7 +264,6 @@ begin
     declare TRX_ID bigint unsigned default MAX_VALUE;
     declare FRM blob; # frm binary image
 
-    # find DDL record where trx_id_end = TRX_ID and name = TABLE_NAME
     select frm_image
     from DDL
     where
