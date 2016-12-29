@@ -303,6 +303,11 @@ Historical range SELECT is `FOR SYSTEM_TIME` query that selects history range ac
 5. for each portion of intersection create corresponding versioned SELECT (preferably of mode 2.);
 6. get resultsets for each SELECT. Connect resultsets by column mappings at intersection edges into single resultset. Return final resultset.
 
+#### Connection of inexistent columns and EXISTS() operator
+In 3. and 4. when there is inexistent column or table for current period of time instead of failing with error the inexistence may be marked in appropriate intersection edge. In 6. when connecting resultsets such inexstence gaps may be filled with NULL. Additionally existence property may be tested by EXISTS(column name or table name) operator.
+
+This mode of SELECT over history range should be controlled by `vers_fail_on_inexistent` system variable.
+
 ## Example
 ```sql
 select * from dept2 for system_time all;
