@@ -193,7 +193,10 @@ Uses latest names for tables and columns, contemporary to the time when SELECT i
 ##### Find table schema as of specific time 
 This is pseudocode close to MySQL stored procedure with some shortcuts in the sake of brevity.
 ```sql
-create procedure DDL_SCHEMA_MODE_1(TABLE_NAME varchar(255), AS_OF_TIME timestamp(6), COL_NAMES array of varchar(255))
+create procedure DDL_SCHEMA_MODE_1(
+    TABLE_NAME varchar(255),
+    AS_OF_TIME timestamp(6),
+    COL_NAMES array of varchar(255))
 DDL_SCHEMA_MODE_1_PROC:
 begin
     declare TRX_ID bigint unsigned default MAX_VALUE;
