@@ -47,7 +47,7 @@ Before merging the task into trunk the author may consider asking for code revie
 All global functions or *common class* methods as well as global variables or *common class* data members that are used exclusively for system versioning begin with prefix **vers_**. Exception is done for names that contain explicit notion of system versioning, f.ex.: `versioned()`.
 
 ## Commit messages
-The following prefices should be used in commit messages:
+Don't tell what you did (f.ex. with verbs 'made', 'coded', 'created', etc.), tell what is in commit. Be concrete (f.ex. 'disable warning' tell what warning). The following prefices should be used in commit messages:
 
 #### `SQL: `
 For modifications on SQL layer.
@@ -63,6 +63,12 @@ When modification is done on style only (formatting, renaming, etc.).
 
 #### `Tests: `
 When modification is done on tests only.
+
+## New version issuing
+1. create tag `base-V` from `natsys/base`;
+2. create branch `natsys/V` from `natsys/trunk`;
+3. create tag `versioning-V.0` from `natsys/V`;
+4. create release on GitHub from tag `versioning-V.0`.
 
 ## Misc
 When developing a new feature contribute tests for that feature too. But put feature and tests in different commits. So, PR should consists of two patches.
