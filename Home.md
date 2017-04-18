@@ -47,8 +47,17 @@ Before merging the task into trunk the author may consider asking for code revie
 All global functions or *common class* methods as well as global variables or *common class* data members that are used exclusively for system versioning begin with prefix **vers_**. Exception is done for names that contain explicit notion of system versioning, f.ex.: `versioned()`.
 
 ## Commit messages
-Don't tell what you did (f.ex. with verbs 'made', 'coded', 'created', etc.), tell what is in commit. Be concrete (f.ex. 'disable warning' tell what warning). The following prefices should be used in commit messages:
+Don't tell what you did (f.ex. with verbs 'made', 'coded', 'created', etc.), tell what is in commit. Be concrete (f.ex. 'disable warning' tell what warning). If commit is related to a task, commit message should duplicate task name (in some shorter way if task name is long). Segmentation fault, assertion failures are shortened to appropriate signal names (like in `kill -l`): SIGSEGV, SIGABRT. If C++ exception name is known, it should be used instead.
 
+### General commit message format:
+PREFICES: Message [task refs]
+
+#### Example:
+```
+SQL: SIGSEGV in push_warning() [fixes #99]
+```
+
+### The following prefices should be used in commit messages:
 #### `SQL: `
 For modifications on SQL layer.
 
