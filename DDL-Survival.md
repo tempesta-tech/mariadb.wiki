@@ -64,8 +64,8 @@ select *,sys_trx_start,sys_trx_end from dept for system_time all;
 +----+----------------+-----------+---------------+----------------------+
 | id | name           | employees | sys_trx_start | sys_trx_end          |
 +----+----------------+-----------+---------------+----------------------+
-|  2 | ice cracking   |         5 |         16680 | 18446744073709551615 |
-|  3 | waiters        |         8 |         16680 | 18446744073709551615 |
+|  2 | ice cracking   |         5 |         16690 | 18446744073709551615 |
+|  3 | waiters        |         8 |         16690 | 18446744073709551615 |
 +----+----------------+-----------+---------------+----------------------+
 ```
 After data-modifying DDL the original `dept` table retained only alive data.
@@ -76,8 +76,8 @@ select *,sys_trx_start,sys_trx_end from dept_20161223_191443 for system_time all
 | id | name           | employees | sys_trx_start | sys_trx_end |
 +----+----------------+-----------+-----------------------------+
 |  1 | lime squeezing |         3 |         16678 |       16684 |
-|  2 | ice cracking   |         5 |         16678 |       16680 |
-|  3 | waiters        |         8 |         16678 |       16680 |
+|  2 | ice cracking   |         5 |         16678 |       16690 |
+|  3 | waiters        |         8 |         16678 |       16690 |
 +----+----------------+-----------+-----------------------------+
 ```
 And history along with old schema is stored in separate table with timestamped name.
