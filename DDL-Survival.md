@@ -343,17 +343,17 @@ For each of these ranges we must perform its own SELECT, thus there will be 7 se
 2. rename 'old' to 'tmp2'
 3. rename 'tmp1' to 'new'
 4. if all is fine remove 'tmp2'
-Performance: O(n)
-Peak space: O(n + m)
-Consistency: no corruption
+* Performance: O(n)
+* Peak space: O(n + m)
+* Consistency: no corruption
 
 ### Some possible DDL ALTER ... ALGORITHM=COPY implementations:
 1. read 'old' and both create 'tmp1' and update 'old'
 2. rename 'old' to 'hist_old'
 3. rename 'tmp1' to 'new'
-Performance: O(n)
-Peak space: O(n + m)
-Consistency: both tables may be corrupted
+* Performance: O(n)
+* Peak space: O(n + m)
+* Consistency: both tables may be corrupted
 
 ***
 
@@ -361,9 +361,9 @@ Consistency: both tables may be corrupted
 2. rename 'old' to 'hist_old'
 3. rename 'tmp1' to 'new'
 4. read 'hist_old' and modify it
-Performance: O(2*n)
-Peak space: O(n + m)
-Consistency: 'hist_old' may be corrupted
+* Performance: O(2*n)
+* Peak space: O(n + m)
+* Consistency: 'hist_old' may be corrupted
 
 ***
 
