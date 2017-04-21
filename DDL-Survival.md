@@ -371,6 +371,6 @@ For each of these ranges we must perform its own SELECT, thus there will be 7 se
 2. rename 'old' to 'tmp2'
 3. rename 'tmp1' to 'new'
 3. if all is fine remove 'tmp2'
-Performance: O(n)
-Peak space: (2*n + m)
-Consistency: no corruption
+* Performance: O(n)
+* Peak space: (2*n + m)
+* Consistency: no corruption
