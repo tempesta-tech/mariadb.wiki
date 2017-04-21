@@ -336,3 +336,41 @@ For simplicity let's don't check transactions order. In this case we will have t
 * (0, 3), [3, 7), [7, 15), [15, 25), [25, 35), [35, 85), [85, Inf).
 
 For each of these ranges we must perform its own SELECT, thus there will be 7 selects.
+
+## Notes
+### ALTER ... ALGORITHM=COPY without DDL:
+1. read 'old' and create 'tmp1'
+2. rename 'old' to 'tmp2'
+3. rename 'tmp1' to 'new'
+4. if all is fine remove 'tmp2'
+Performance: O(n)
+Peak space: O(n + m)
+Consistency: no corruption
+
+### Some possible DDL ALTER ... ALGORITHM=COPY implementations:
+1. read 'old' and both create 'tmp1' and update 'old'
+2. rename 'old' to 'hist_old'
+3. rename 'tmp1' to 'new'
+Performance: O(n)
+Peak space: O(n + m)
+Consistency: both tables may be corrupted
+
+***
+
+1. read 'old' and create 'tmp1'
+2. rename 'old' to 'hist_old'
+3. rename 'tmp1' to 'new'
+4. read 'hist_old' and modify it
+Performance: O(2*n)
+Peak space: O(n + m)
+Consistency: 'hist_old' may be corrupted
+
+***
+
+1. read 'old' and both create 'tmp1' and create 'hist_old'
+2. rename 'old' to 'tmp2'
+3. rename 'tmp1' to 'new'
+3. if all is fine remove 'tmp2'
+Performance: O(n)
+Peak space: (2*n + m)
+Consistency: no corruption
