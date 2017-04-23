@@ -91,4 +91,5 @@ All code committed to trunk should conform to [MySQL General Development Guideli
 * [TR: SQL support for time-related information (PDF)](http://jtc1sc32.org/doc/N2401-2450/32N2439-text_for_ballot-PDTR_19075-2.pdf)
 * [MySQL Internals Manual](https://dev.mysql.com/doc/internals/en/)
 * [Temporal Table Usage Scenarios](https://msdn.microsoft.com/en-us/library/mt631669.aspx)
+* [TECHNICAL PREVIEW: TEMPORAL QUERYING WITH ASOF](https://m17.mariadb.com/node/135)
 
