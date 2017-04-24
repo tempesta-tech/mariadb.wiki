@@ -355,7 +355,7 @@ For each of these ranges we must perform its own SELECT, thus there will be 7 se
 3. rename 'tmp1' to 'new'
 * Performance: O(n)
 * Peak space: O(n + m)
-* Consistency: both tables may be corrupted
+* Consistency: both tables may be corrupted (actually, we may bail out by `set sys_trx_end=MAX if sys_trx_end==now(6) and avoid corruption)
 
 ***
 
