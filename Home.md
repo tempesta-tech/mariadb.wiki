@@ -73,6 +73,9 @@ When modification is done on style only (formatting, renaming, etc.).
 #### `Tests: `
 When modification is done on tests only.
 
+#### `Merge: `
+Fixes after upstream merge.
+
 ## New version issuing
 1. create tag `base-V` from `natsys/base`;
 2. create branch `natsys/V` from `natsys/trunk`;
