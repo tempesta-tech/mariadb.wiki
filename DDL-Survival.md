@@ -22,7 +22,7 @@ System Versioning special field. Contains marker of record's lifetime end (TRX_I
 System Versioning special field. Contains marker of record's lifetime start (TRX_ID or timestamp).
 
 #### VTMD
-Abbreviation for Versioning Tracking Meta Data (see below for description).
+Abbreviation for Versioning Tracking Metadata (see below for description).
 
 #### VTMD range
 Time range of [trx_id_start, trx_id_end) of single VTMD record.
