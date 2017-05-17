@@ -21,11 +21,11 @@ System Versioning special field. Contains marker of record's lifetime end (TRX_I
 #### sys_trx_start
 System Versioning special field. Contains marker of record's lifetime start (TRX_ID or timestamp).
 
-#### VTD
-Abbreviation for versioning_table_ddl (see below for description).
+#### VTMD
+Abbreviation for Versioning Tracking Meta Data (see below for description).
 
-#### VTD range
-Time range of [trx_id_start, trx_id_end) of single VTD record.
+#### VTMD range
+Time range of [trx_id_start, trx_id_end) of single VTMD record.
 
 ## Part I: persistent history
 Persistent history tables are created on *history modifying DDL*. When such operation occurs all history is kept in originally schemed-table and all actual data goes to altered table. Technically history table is just renamed original table. And alive altered table as newly created table which inherited original name.
@@ -84,15 +84,15 @@ And history along with old schema is stored in separate table with timestamped n
 
 *This functionality is planned for GA version. It does not assume merging of such historical tables which is subject of parts II and III below.*
 
-## Part II: versioning_table_ddl
-versioning_table_ddl (VTD) is special System Versioning table that helps to transparently traverse tables schema changes in historical queries (see part III for SELECT implementation). Thus it will logically connect across time multiple history tables that were described in part I.
+## Part II: Versioning Tracking Metadata
+Versioning Tracking Metadata table (VTMD) is special System Versioning table that helps to transparently traverse tables schema changes in historical queries (see part III for SELECT implementation). Thus it will logically connect across time multiple history tables that were described in part I.
 
-There are 3 types of operation that are tracked by VTD:
+There are 3 types of operation that are tracked by VTMD:
 * table rename;
 * column rename;
 * any data-modifying DDL.
 
-### VTD structure
+### VTMD structure
 * trx_id_start: transaction which generated a table;
 * trx_id_end: transaction, which generated new version of a table;
 * old_name: original name of the table before the transaction `trx_id_start` or NULL if there were no rename;
@@ -100,7 +100,7 @@ There are 3 types of operation that are tracked by VTD:
 * frm_image: blob with image of .frm file.
 * col_renames: blob with new -> old column name mappings.
 
-It the table is not dropped, the latest record in VTD stores same `frm_image` as in .frm file for that table. Thus it is possible to recover frm data from blob field if .frm file is corrupted.
+It the table is not dropped, the latest record in VTMD stores same `frm_image` as in .frm file for that table. Thus it is possible to recover frm data from blob field if .frm file is corrupted.
 
 ### Example
 #### 1. Table is created:
@@ -115,7 +115,7 @@ with system versioning;
 ```
 
 ##### dept.frm = frm_A 
-##### VTD is empty
+##### VTMD is empty
 
 #### 2. TRX_ID 1503, column deleted:
 ```sql
@@ -123,7 +123,7 @@ alter table dept drop column employees;
 ```
 ##### dept.frm = frm_B
 
-2 records added to VTD:
+2 records added to VTMD:
 
 | trx_id_start | trx_id_end | old_name | name | col_renames | frm_image |
 |--------------|------------|----------|------|-------------|-----------|
@@ -148,7 +148,7 @@ alter table dept drop column employees;
 | 6656         | Inf        | NULL     | dept2| alias -> name | frm_C     |
 
 ### Versioned `SHOW CREATE TABLE`
-Versioned SQL show command accepts FOR SYSTEM_TIME expression to show table state in the past from corresponding VTD record.
+Versioned SQL show command accepts FOR SYSTEM_TIME expression to show table state in the past from corresponding VTMD record.
 
 ```sql
 show create table dept for system_time as of transaction 16684;
@@ -248,7 +248,7 @@ end
 ```sql
 select id, alias from dept2 for system_time as of transaction 1503;
 ```
-Selects record with `trx_id_start` 1503 from VTD, frm_B is in effect, but column and table names are from frm_C.
+Selects record with `trx_id_start` 1503 from VTMD, frm_B is in effect, but column and table names are from frm_C.
 
 ```sql
 select id, name from dept for system_time as of transaction 1503;
@@ -295,13 +295,13 @@ select id, name from dept for system_time as of transaction 1503;
 frm_B is in effect from time of 1503 with names for table and columns as of that time.
 
 ### Historical range SELECT
-Historical range SELECT is `FOR SYSTEM_TIME` query that selects history range across multiple schema changes that are stored in VTD (see part II). The main difficulty with such queries is to track properly table and column renames as well as any corner cases when column is added, deleted or its type changed. This is part of System Versioning 2.0.
+Historical range SELECT is `FOR SYSTEM_TIME` query that selects history range across multiple schema changes that are stored in VTMD (see part II). The main difficulty with such queries is to track properly table and column renames as well as any corner cases when column is added, deleted or its type changed. This is part of System Versioning 2.0.
 
 #### Cursory algorithm of historical range SELECT
-1. for each versioned table split range to array of VTD ranges;
+1. for each versioned table split range to array of VTMD ranges;
 2. for each latest range per table expand wildcard columns ('*');
 3. make intersection of these array ranges. If intersection is not full, return error "Inexistent table T at range R";
-4. on intersection edges mark column and table name mappings if there are any at corresponding VTD edges. If the mapping is not possible, i.e. column was added or deleted, return error "Inexistent column C at range R".
+4. on intersection edges mark column and table name mappings if there are any at corresponding VTMD edges. If the mapping is not possible, i.e. column was added or deleted, return error "Inexistent column C at range R".
 5. for each portion of intersection create corresponding versioned SELECT (preferably of mode 2.);
 6. get resultsets for each SELECT. Connect resultsets by column mappings at intersection edges into single resultset. Return final resultset.
 
@@ -375,4 +375,4 @@ For each of these ranges we must perform its own SELECT, thus there will be 7 se
 3. if all is fine remove 'tmp2'
 * Performance: O(n)
 * Peak space: (2*n + m)
-* Consistency: no corruption
+* Consistency: no corruption`
