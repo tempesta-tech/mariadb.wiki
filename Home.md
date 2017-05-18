@@ -95,4 +95,5 @@ All code committed to trunk should conform to [MySQL General Development Guideli
 * [MySQL Internals Manual](https://dev.mysql.com/doc/internals/en/)
 * [Temporal Table Usage Scenarios](https://msdn.microsoft.com/en-us/library/mt631669.aspx)
 * [TECHNICAL PREVIEW: TEMPORAL QUERYING WITH ASOF](https://m17.mariadb.com/node/135)
+* [handler Class Reference](http://mingxinglai.com/mysql56-annotation/classhandler.html)
 
