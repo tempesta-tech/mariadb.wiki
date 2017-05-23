@@ -1,6 +1,13 @@
+**Revision: 1.99**
+
 ## Introduction
 DDL Survival feature allows table history to survive DDL operations like ALTER TABLE, DROP TABLE, TRUNCATE TABLE
 and RENAME TABLE.
+
+### What's new
+#### 2.0
+* per-table VTMD instead of global `versioning_table_ddl`;
+* `frm_image` blob is depreciated in favor of *archived tables*.
 
 ## Dictionary
 #### Actual name (alive name)
@@ -80,9 +87,6 @@ select *,sys_trx_start,sys_trx_end from dept_20161223_191443 for system_time all
 |  3 | waiters        |         8 |         16678 |       16690 |
 +----+----------------+-----------+-----------------------------+
 ```
-And history along with old schema is stored in separate table with timestamped name.
-
-*This functionality is planned for GA version. It does not assume merging of such historical tables which is subject of parts II and III below.*
 
 ## Part II: Versioning Tracking Metadata
 Versioning Tracking Metadata table (VTMD) is special System Versioning table that helps to transparently traverse tables schema changes in historical queries (see part III for SELECT implementation). Thus it will logically connect across time multiple history tables that were described in part I.
@@ -92,15 +96,14 @@ There are 3 types of operation that are tracked by VTMD:
 * column rename;
 * any data-modifying DDL.
 
-### VTMD structure
-* trx_id_start: transaction which generated a table;
-* trx_id_end: transaction, which generated new version of a table;
-* old_name: original name of the table before the transaction `trx_id_start` or NULL if there were no rename;
-* name: new name of the table.
-* frm_image: blob with image of .frm file.
-* col_renames: blob with new -> old column name mappings.
+VTMD is personal to each versioned table. I.e. there are as many VTMD tables as versioned tables in database. VTMD is named after subject table name by adding `_vtmd` suffix. VTMD is a versioned table itself and can be queried with `SYSTEM_TIME` clause.
 
-It the table is not dropped, the latest record in VTMD stores same `frm_image` as in .frm file for that table. Thus it is possible to recover frm data from blob field if .frm file is corrupted.
+### VTMD structure
+* start: TRX_ID of table lifetime start;
+* end: TRX_ID of table lifetime end;
+* name: Table name during period [start, end);
+* archive_name: Name of archive table (NULL when `end = Inf`);
+* col_renames: blob with new -> old column name mappings.
 
 ### Example
 #### 1. Table is created:
