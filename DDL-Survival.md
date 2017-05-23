@@ -4,7 +4,7 @@
 DDL Survival feature allows table history to survive DDL operations like ALTER TABLE, DROP TABLE, TRUNCATE TABLE
 and RENAME TABLE.
 
-### What's new
+### What's new:
 #### 2.0
 * per-table VTMD instead of global `versioning_table_ddl`;
 * `frm_image` blob is depreciated in favor of *archived tables*.
