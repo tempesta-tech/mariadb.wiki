@@ -29,7 +29,7 @@ System Versioning special field. Contains marker of record's lifetime end (TRX_I
 System Versioning special field. Contains marker of record's lifetime start (TRX_ID or timestamp).
 
 #### VTMD
-Abbreviation for Versioning Tracking Metadata (see below for description).
+Abbreviation for Versioned Tracking Metadata (see below for description).
 
 #### VTMD range
 Time range of [trx_id_start, trx_id_end) of single VTMD record.
@@ -98,8 +98,8 @@ select *,sys_trx_start,sys_trx_end from dept_20161223_191443 for system_time all
 +----+----------------+-----------+-----------------------------+
 ```
 
-## Part II: Versioning Tracking Metadata
-Versioning Tracking Metadata table (VTMD) is special System Versioning table that helps to transparently traverse tables schema changes in historical queries (see part III for SELECT implementation). Thus it will logically connect across time multiple history tables that were described in part I.
+## Part II: Versioned Tracking Metadata
+Versioned Tracking Metadata table (VTMD) is special System Versioning table that helps to transparently traverse tables schema changes in historical queries (see part III for SELECT implementation). Thus it will logically connect across time multiple history tables that were described in part I.
 
 There are 3 types of operation that are tracked by VTMD:
 * table rename;
