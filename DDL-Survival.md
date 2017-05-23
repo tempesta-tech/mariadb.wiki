@@ -47,6 +47,8 @@ NAME_YYYYMMDD_hhmmss_uuuuuu
 
 Thus, the length of suffix for archived tables is: `8 + 6 + 6 + 3 = 23`.
 
+Archived tables are hidden from `SHOW TABLES` command.
+
 ### Example
 ```sql
 create or replace table dept (
