@@ -45,6 +45,8 @@ NAME_YYYYMMDD_hhmmss_uuuuuu
 
 `NAME`: original table name (arbitrary length); `YYYY`: year (4 chars); `MM`: month (2 chars); `DD`: day of month (2 chars); `hh`: hour (2 chars); `ss`: seconds (2 chars); `uuuuuu`: microseconds (6 chars).
 
+Thus, the length of suffix for archived tables is: `8 + 6 + 6 + 3 = 23`.
+
 ### Example
 ```sql
 create or replace table dept (
