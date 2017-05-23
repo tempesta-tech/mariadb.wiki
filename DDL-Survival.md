@@ -34,8 +34,16 @@ Abbreviation for Versioning Tracking Metadata (see below for description).
 #### VTMD range
 Time range of [trx_id_start, trx_id_end) of single VTMD record.
 
-## Part I: persistent history
-Persistent history tables are created on *history modifying DDL*. When such operation occurs all history is kept in originally schemed-table and all actual data goes to altered table. Technically history table is just renamed original table. And alive altered table as newly created table which inherited original name.
+## Part I: archived tables for persistent history
+*Archived tables* are created on *history modifying DDL*. When such operation occurs all history is kept in originally schemed-table and all alive data goes to an altered table. Technically *archived table* is just renamed original table before DDL operation.
+
+Archived tables are named by this template:
+```
+NAME_YYYYMMDD_hhmmss_uuuuuu
+```
+  where
+
+`NAME`: original table name (arbitrary length); `YYYY`: year (4 chars); `MM`: month (2 chars); `DD`: day of month (2 chars); `hh`: hour (2 chars); `ss`: seconds (2 chars); `uuuuuu`: microseconds (6 chars).
 
 ### Example
 ```sql
