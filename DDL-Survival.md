@@ -9,31 +9,6 @@ and RENAME TABLE.
 * per-table *VTMD* instead of global `versioning_table_ddl`;
 * `frm_image` blob is depreciated in favor of *archived tables*.
 
-## Dictionary
-#### Actual name (alive name)
-Latest table or column name, i.e. as of current time.
-
-#### Data-modifying DDL
-DDL operation that leads to different query to achieve same result or when same result is not possible.
-
-#### Historical name
-Name as of some time in past.
-
-#### Inf
-Abbreviation for infinity. Technically a maximum possible value for `sys_trx_end`. 
-
-#### sys_trx_end
-System Versioning special field. Contains marker of record's lifetime end (TRX_ID or timestamp).
-
-#### sys_trx_start
-System Versioning special field. Contains marker of record's lifetime start (TRX_ID or timestamp).
-
-#### VTMD
-Abbreviation for Versioned Tracking Metadata (see below for description).
-
-#### VTMD range
-Time range of [trx_id_start, trx_id_end) of single VTMD record.
-
 ## Part I: archived tables for persistent history
 *Archived tables* are created on *history modifying DDL*. When such operation occurs all history is kept in originally schemed-table and all alive data goes to an altered table. Technically *archived table* is just renamed original table before DDL operation.
 
@@ -353,6 +328,31 @@ For simplicity let's don't check transactions order. In this case we will have t
 * (0, 3), [3, 7), [7, 15), [15, 25), [25, 35), [35, 85), [85, Inf).
 
 For each of these ranges we must perform its own SELECT, thus there will be 7 selects.
+
+## Glossary
+#### Actual name (alive name)
+Latest table or column name, i.e. as of current time.
+
+#### Data-modifying DDL
+DDL operation that leads to different query to achieve same result or when same result is not possible.
+
+#### Historical name
+Name as of some time in past.
+
+#### Inf
+Abbreviation for infinity. Technically a maximum possible value for `sys_trx_end`. 
+
+#### sys_trx_end
+System Versioning special field. Contains marker of record's lifetime end (TRX_ID or timestamp).
+
+#### sys_trx_start
+System Versioning special field. Contains marker of record's lifetime start (TRX_ID or timestamp).
+
+#### VTMD
+Abbreviation for Versioned Tracking Metadata (see below for description).
+
+#### VTMD range
+Time range of [trx_id_start, trx_id_end) of single VTMD record.
 
 ## Notes
 ### ALTER ... ALGORITHM=COPY without DDL:
