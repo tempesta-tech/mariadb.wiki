@@ -92,6 +92,78 @@ VTMD is personal to one versioned table. There are as many VTMD tables as versio
 * archive_name: Name of archive table (NULL when `end = Inf`);
 * col_renames: blob with new -> old column name mappings.
 
+### VTMD table name tracking
+Timepoints are marked by *t0, t1, ..., tN*. Each *tN* is in fact TRX_ID that references time value in VTQ.BEGIN_TIME.
+ 
+#### t0: Table A is created
+A_VTMD is created.
+
+| start | end | name | archive_name |
+|-------|-----|------|--------------|
+| t0    | Inf | A    | NULL         |
+
+#### t1: Table A is renamed to B
+A_VTMD is renamed to B_VTMD.
+
+| start | end | name | archive_name |
+|-------|-----|------|--------------|
+| t0    | t1  | A    | NULL         |
+| t1    | Inf | B    | NULL         |
+
+#### t2: Table B is altered
+Archive table B_t2 is created.
+
+| start | end | name | archive_name |
+|-------|-----|------|--------------|
+| t0    | t1  | A    | B_t2         |
+| t1    | t2  | B    | B_t2         |
+| t2    | Inf | B    | NULL         |
+
+#### t3: Table B is renamed to C
+B_VTMD is renamed to C_VTMD.
+
+| start | end | name | archive_name |
+|-------|-----|------|--------------|
+| t0    | t1  | A    | B_t2         |
+| t1    | t2  | B    | B_t2         |
+| t2    | t3  | B    | NULL         |
+| t3    | Inf | C    | NULL         |
+
+#### t4: Table C is renamed to A
+C_VTMD is renamed to A_VTMD.
+
+| start | end | name | archive_name |
+|-------|-----|------|--------------|
+| t0    | t1  | A    | B_t2         |
+| t1    | t2  | B    | B_t2         |
+| t2    | t3  | B    | NULL         |
+| t3    | t4  | C    | NULL         |
+| t4    | Inf | A    | NULL         |
+
+#### t5: Table A is altered
+Archive table A_t5 is created.
+
+| start | end | name | archive_name |
+|-------|-----|------|--------------|
+| t0    | t1  | A    | B_t2         |
+| t1    | t2  | B    | B_t2         |
+| t2    | t3  | B    | A_t5         |
+| t3    | t4  | C    | A_t5         |
+| t4    | t5  | A    | A_t5         |
+| t5    | Inf | A    | NULL         |
+
+#### A_VTMD is dropped
+Archive tables B_t2 and A_t5 are now orphaned.
+
+#### t6: Table A is renamed to B
+B_VTMD is created, t0 is set to B (or A) creation time.
+
+| start | end | name | archive_name |
+|-------|-----|------|--------------|
+| t0    | t6  | A    | NULL         |
+| t6    | Inf | B    | NULL         |
+
+
 ### Example
 #### 1. Table is created:
 
