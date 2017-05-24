@@ -94,7 +94,36 @@ VTMD is personal to one versioned table. There are as many VTMD tables as versio
 
 ### VTMD table name tracking
 Timepoints are marked by *t0, t1, ..., tN*. Each *tN* is in fact TRX_ID that references time value in VTQ.BEGIN_TIME.
- 
+
+All operations on VTMD are done when `versioning_ddl_survival = ON`. Otherwise there will be no VTMD changes as well as no DDL survival tracking at all.
+
+#### Table is created
+VTMD is created and new record is added with `start` marking table creation time, `end` = Inf, `name` is set to table name, `archive_name` is NULL.
+
+#### Table is altered or renamed and there is no VTMD or VTMD is empty
+For example, VTMD was dropped manually or table was created in mode `versioning_ddl_survival = OFF`.
+
+1. VTMD is created and new record is added with `start` set to table creation time (same as INFORMATION_SCHEMA.TABLES.CREATE_TIME), `end` = current_time(), `name` is set to table name (or previous name for rename), `archive_name` is NULL for rename or name of archive table for alter.
+
+2. Second record is added to VTMD corresponding to alter or rename operation (see below).
+
+#### Table is altered
+
+1. Archive table is created.
+2. Last record (where `end` = Inf) `end` is set to alter time;
+3. All last records where `archive_name = NULL` are set `archive_name` to archive table name.
+4. New record is added with `start` as alter time, `end` is Inf, `name` is table name, `archive_name` is NULL.
+
+#### Table is renamed
+
+1. Last record (where `end` = Inf) `end` is set to alter time;
+2. New record is added with `start` as alter time, `end` is Inf, `name` is new table name, `archive_name` is NULL.
+
+#### Table is dropped
+1. Table is renamed to archive table.
+2. Last record (where `end` = Inf) `end` is set to drop time, `archive_name` is set to archive table name.
+
+### Example
 #### t0: Table A is created
 A_VTMD is created.
 
@@ -162,52 +191,6 @@ B_VTMD is created, t0 is set to B (or A) creation time.
 |-------|-----|------|--------------|
 | t0    | t6  | A    | NULL         |
 | t6    | Inf | B    | NULL         |
-
-
-### Example
-#### 1. Table is created:
-
-```sql
-create or replace table dept (
-  id int primary key auto_increment, 
-  name varchar(255),
-  employees int
-)
-with system versioning;
-```
-
-##### dept.frm = frm_A 
-##### VTMD is empty
-
-#### 2. TRX_ID 1503, column deleted:
-```sql
-alter table dept drop column employees;
-```
-##### dept.frm = frm_B
-
-2 records added to VTMD:
-
-| trx_id_start | trx_id_end | old_name | name | col_renames | frm_image |
-|--------------|------------|----------|------|-------------|-----------|
-| 0            | 1503       | NULL     | dept | NULL        | frm_A     |
-| 1503         | Inf        | NULL     | dept | NULL        | frm_B     |
-
-##### 3. TRX_ID 3750, table `dept` renamed to `dept2`:
-##### dept.frm = frm_B
-| trx_id_start | trx_id_end | old_name | name | col_renames | frm_image |
-|--------------|------------|----------|------|-------------|-----------|
-| 0            | 1503       | NULL     | dept | NULL        | frm_A     |
-| 1503         | 3750       | NULL     | dept | NULL        | frm_B     |
-| 3750         | Inf        | dept     | dept2| NULL        | frm_B     |
-
-##### 4. TRX_ID 6656, column `name` renamed to `alias`:
-##### dept.frm = frm_C
-| trx_id_start | trx_id_end | old_name | name | col_renames | frm_image |
-|--------------|------------|----------|------|-------------|-----------|
-| 0            | 1503       | NULL     | dept | NULL        | frm_A     |
-| 1503         | 3750       | NULL     | dept | NULL        | frm_B     |
-| 3750         | 6656       | dept     | dept2| NULL        | frm_B     |
-| 6656         | Inf        | NULL     | dept2| alias -> name | frm_C     |
 
 ### Versioned `SHOW CREATE TABLE`
 Versioned SQL show command accepts FOR SYSTEM_TIME expression to show table state in the past from corresponding VTMD record.
