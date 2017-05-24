@@ -7,12 +7,12 @@ and RENAME TABLE.
 ### What's new:
 #### 2.0
 * per-table *VTMD* instead of global `versioning_table_ddl`;
-* `frm_image` blob is depreciated in favor of *archived tables*.
+* `frm_image` blob is depreciated in favor of *archive tables*.
 
-## Part I: archived tables for persistent history
-*Archived tables* are created on *history modifying DDL*. When such operation occurs all history is kept in originally schemed-table and all alive data goes to an altered table. Technically *archived table* is just renamed original table before DDL operation.
+## Part I: archive tables for persistent history
+*Archive tables* are created on *history modifying DDL*. When such operation occurs all history is kept in originally schemed-table and all alive data goes to an altered table. Technically *archive table* is just renamed original table before DDL operation.
 
-Archived tables are named by this template:
+Archive tables are named by this template:
 ```
 NAME_YYYYMMDD_hhmmss_uuuuuu
 ```
@@ -20,9 +20,9 @@ NAME_YYYYMMDD_hhmmss_uuuuuu
 
 `NAME`: original table name (arbitrary length); `YYYY`: year (4 chars); `MM`: month (2 chars); `DD`: day of month (2 chars); `hh`: hour (2 chars); `ss`: seconds (2 chars); `uuuuuu`: microseconds (6 chars).
 
-Thus, the length of suffix for archived tables is: `8 + 6 + 6 + 3 = 23`.
+Thus, the length of mandatory suffix for archive tables is: `8 + 6 + 6 + 3 = 23`.
 
-Archived tables are hidden from `SHOW TABLES` command.
+Usually archive tables are hidden from `SHOW TABLES` command except in `versioning_hide = NEVER` mode.
 
 ### Example
 ```sql
@@ -76,14 +76,14 @@ select *,sys_trx_start,sys_trx_end from dept_20161223_191443 for system_time all
 ```
 
 ## Part II: Versioned Tracking Metadata
-Versioned Tracking Metadata table (VTMD) is special System Versioning table that helps to transparently traverse tables schema changes in historical queries (see part III for SELECT implementation). Thus it will logically connect across time multiple history tables that were described in part I.
+Versioned Tracking Metadata table (VTMD) is special System Versioning table that helps to transparently traverse tables schema changes in historical queries (see part III for SELECT implementation). Thus it logically connects across time multiple archive tables of one versioned table (for *archive table* see part I).
 
 There are 3 types of operation that are tracked by VTMD:
 * table rename;
 * column rename;
 * any data-modifying DDL.
 
-VTMD is personal to each versioned table. I.e. there are as many VTMD tables as versioned tables in database. VTMD is named after subject table name by adding `_vtmd` suffix. VTMD is a versioned table itself and can be queried with `SYSTEM_TIME` clause.
+VTMD is personal to one versioned table. There are as many VTMD tables as versioned tables in database. VTMD is named after its versioned table by adding `_vtmd` suffix. VTMD is versioned itself and can be queried with `SYSTEM_TIME` clause.
 
 ### VTMD structure
 * start: TRX_ID of table lifetime start;
