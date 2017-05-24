@@ -108,20 +108,19 @@ For example, VTMD was dropped manually or table was created in mode `versioning_
 2. Second record is added to VTMD corresponding to alter or rename operation (see below).
 
 #### Table is altered
-
 1. Archive table is created.
 2. Last record (where `end` = Inf) `end` is set to alter time;
 3. All last records where `archive_name = NULL` are set `archive_name` to archive table name.
 4. New record is added with `start` as alter time, `end` is Inf, `name` is table name, `archive_name` is NULL.
 
 #### Table is renamed
-
 1. Last record (where `end` = Inf) `end` is set to alter time;
 2. New record is added with `start` as alter time, `end` is Inf, `name` is new table name, `archive_name` is NULL.
 
 #### Table is dropped
 1. Table is renamed to archive table.
-2. Last record (where `end` = Inf) `end` is set to drop time, `archive_name` is set to archive table name.
+2. All last records where `archive_name = NULL` are set `archive_name` to archive table name.
+3. Last record (where `end` = Inf) `end` is set to drop time.
 
 ### Example
 #### t0: Table A is created
@@ -191,6 +190,14 @@ B_VTMD is created, t0 is set to B (or A) creation time.
 |-------|-----|------|--------------|
 | t0    | t6  | A    | NULL         |
 | t6    | Inf | B    | NULL         |
+
+#### t7: Table B is dropped
+Table B is renamed to B_t7
+
+| start | end | name | archive_name |
+|-------|-----|------|--------------|
+| t0    | t6  | A    | B_t7         |
+| t6    | t7  | B    | B_t7         |
 
 ### Versioned `SHOW CREATE TABLE`
 Versioned SQL show command accepts FOR SYSTEM_TIME expression to show table state in the past from corresponding VTMD record.
