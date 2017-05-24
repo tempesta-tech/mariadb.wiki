@@ -89,7 +89,7 @@ VTMD is personal to one versioned table. There are as many VTMD tables as versio
 * start: TRX_ID of table lifetime start;
 * end: TRX_ID of table lifetime end;
 * name: Table name during period [start, end);
-* archive_name: Name of archive table (NULL when `end = Inf`);
+* archive_name: Name of archive table (NULL for `end = Inf` and last sequential table renames);
 * col_renames: blob with new -> old column name mappings.
 
 ### VTMD table name tracking
