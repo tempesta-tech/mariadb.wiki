@@ -100,13 +100,6 @@ All operations on VTMD are done when `versioning_ddl_survival = ON`. Otherwise t
 #### Table is created
 VTMD is created and new record is added with `start` marking table creation time, `end` = Inf, `name` is set to table name, `archive_name` is NULL.
 
-#### Table is altered or renamed and there is no VTMD or VTMD is empty
-For example, VTMD was dropped manually or table was created in mode `versioning_ddl_survival = OFF`.
-
-1. VTMD is created and new record is added with `start` set to table creation time (same as INFORMATION_SCHEMA.TABLES.CREATE_TIME), `end` = current_time(), `name` is set to table name (or previous name for rename), `archive_name` is NULL for rename or name of archive table for alter.
-
-2. Second record is added to VTMD corresponding to alter or rename operation (see below).
-
 #### Table is altered
 1. Archive table is created.
 2. Last record (where `end` = Inf) `end` is set to alter time;
@@ -116,6 +109,13 @@ For example, VTMD was dropped manually or table was created in mode `versioning_
 #### Table is renamed
 1. Last record (where `end` = Inf) `end` is set to alter time;
 2. New record is added with `start` as alter time, `end` is Inf, `name` is new table name, `archive_name` is NULL.
+
+#### VTMD recovery: table is altered or renamed and there is no VTMD or VTMD is empty
+For example, VTMD was dropped manually or table was created in mode `versioning_ddl_survival = OFF`.
+
+1. VTMD is created and new record is added with `start` set to table creation time (same as INFORMATION_SCHEMA.TABLES.CREATE_TIME), `end` = current_time(), `name` is set to table name (or previous name for rename), `archive_name` is NULL for rename or name of archive table for alter.
+
+2. Second record is added to VTMD corresponding to alter or rename operation (see above).
 
 #### Table is dropped
 1. Table is renamed to archive table.
