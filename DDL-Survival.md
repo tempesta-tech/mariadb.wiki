@@ -122,7 +122,7 @@ Table is altered and there is no VTMD or VTMD is empty. This may be the situatio
 
 2. Second record is added to VTMD corresponding to alter or rename operation (see above).
 
-This does not apply to RENAME and DROP: only ALTER is subject to *VTMD recovery*.
+This does not apply to RENAME: only ALTER is subject to *VTMD recovery*.
 
 ### Example
 #### t0: Table A is created
