@@ -49,6 +49,8 @@ All global functions or *common class* methods as well as global variables or *c
 ## Commit messages
 Don't tell what you did (f.ex. with verbs 'made', 'coded', 'created', etc.), tell what is in commit. Be concrete (f.ex. 'disable warning' tell what warning). If commit is related to a task, commit message should duplicate task name (in some shorter way if task name is long). Segmentation fault, assertion failures are shortened to appropriate signal names (like in `kill -l`): SIGSEGV, SIGABRT. If C++ exception name is known, it should be used instead.
 
+Commit message must start with capital letter and must not end with period. For multi-line messages leave second line blank.
+
 ### General commit message format:
 PREFICES: Message [task refs]
 
