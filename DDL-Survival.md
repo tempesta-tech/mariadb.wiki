@@ -49,7 +49,7 @@ select *,sys_trx_start,sys_trx_end from dept for system_time all;
 +----+----------------+-----------+---------------+----------------------+
 ```
 
-`FOR SYSTEM_TIME ALL` query returns whole history as well as alive data. In this example record with ID 1 was deleted by transaction 16684. Records 2 and 3 are alive, its `sys_trx_end` is equal to *infinity*.
+`SYSTEM_TIME ALL` query returns whole history as well as alive data. In this example record with ID 1 was deleted by transaction 16684. Records 2 and 3 are alive, its `sys_trx_end` is equal to *infinity*.
 
 ```sql
 alter table dept drop column employees;
@@ -202,7 +202,7 @@ Table B is renamed to B_t7
 | t6    | t7  | B    | B_t7         |
 
 ### Versioned `SHOW CREATE TABLE`
-Versioned SQL show command accepts FOR SYSTEM_TIME expression to show table state in the past from corresponding VTMD record.
+Versioned SQL show command accepts `SYSTEM_TIME` expression to show table state in the past from corresponding VTMD record.
 
 ```sql
 show create table dept for system_time as of transaction 16684;
@@ -310,7 +310,7 @@ select id, name from dept for system_time as of transaction 1503;
 Returns error no such table `dept`.
 
 #### Mode 2: by historical names.
-Uses names for tables and columns, contemporary to the moment specified in FOR SYSTEM_TIME expression. If time range is used in FOR SYSTEM_TIME expression (FROM..TO, BETWEEN..AND), then the moment is specified by a higher boundary of that range.
+Uses names for tables and columns, contemporary to the moment specified in `SYSTEM_TIME` expression. If time range is used in `SYSTEM_TIME` expression (`FROM..TO`, `BETWEEN..AND`), then the moment is specified by a higher boundary of that range.
 
 ```sql
 create procedure DDL_SCHEMA_MODE_2(
@@ -349,7 +349,7 @@ select id, name from dept for system_time as of transaction 1503;
 frm_B is in effect from time of 1503 with names for table and columns as of that time.
 
 ### Historical range SELECT
-Historical range SELECT is `FOR SYSTEM_TIME` query that selects history range across multiple schema changes that are stored in VTMD (see part II). The main difficulty with such queries is to track properly table and column renames as well as any corner cases when column is added, deleted or its type changed. This is part of System Versioning 2.0.
+Historical range SELECT is `SYSTEM_TIME` query that selects history range across multiple schema changes that are stored in VTMD (see part II). The main difficulty with such queries is to track properly table and column renames as well as any corner cases when column is added, deleted or its type changed. This is part of System Versioning 2.0.
 
 #### Cursory algorithm of historical range SELECT
 1. for each versioned table split range to array of VTMD ranges;
