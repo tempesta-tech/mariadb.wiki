@@ -236,7 +236,7 @@ show create table dept;
 ```
 
 ## Part III: multi-schema SELECT
-Multi-schema SELECT allows to make SELECT across multiple history points of schema change. *Parts II and III are planned for 2.0 of System Versioning.*
+Multi-schema SELECT allows to make SELECT across multiple history points of schema change.
 
 ### Name select modes
 There are 2 modes of accessing tables and columns by name from historical SELECT:
