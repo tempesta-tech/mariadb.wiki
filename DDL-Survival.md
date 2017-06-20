@@ -236,14 +236,14 @@ show create table dept;
 ```
 
 ## Part III: multi-schema SELECT
-Multi-schema SELECT allows to make SELECT across multiple history points of schema change.
+Multi-schema SELECT allows to make single query across multiple history points of schema change.
 
 ### Name select modes
 There are 2 modes of accessing tables and columns by name from historical SELECT:
-  1. by actual name;
-  2. by historical name.
+  1. by present name;
+  2. by past name.
 
-#### Mode 1: by actual names.
+#### Mode 1: SELECT by present names.
 Uses latest names for tables and columns, contemporary to the time when SELECT is issued.
 
 ##### Find table schema as of specific time 
@@ -309,7 +309,7 @@ select id, name from dept for system_time as of transaction 1503;
 ```
 Returns error no such table `dept`.
 
-#### Mode 2: by historical names.
+#### Mode 2: SELECT by past names.
 Uses names for tables and columns, contemporary to the moment specified in `SYSTEM_TIME` expression. If time range is used in `SYSTEM_TIME` expression (`FROM..TO`, `BETWEEN..AND`), then the moment is specified by a higher boundary of that range.
 
 ```sql
@@ -340,7 +340,7 @@ end
 1. find DDL record where name = TABLE_NAME and VTQ_COMMIT_TS(trx_id_start) < AS_OF_TIME and AS_OF_TIME <= VTQ_COMMIT_TS(trx_id_end);
 2. return record.
 
-No column name translation needed since historical table name is used with historical column names.
+No column name translation needed since past table name is used with past column names.
 
 #### Example
 ```sql
@@ -394,17 +394,17 @@ For simplicity let's don't check transactions order. In this case we will have t
 For each of these ranges we must perform its own SELECT, thus there will be 7 selects.
 
 ## Glossary
-#### Actual name (alive name)
-Latest table or column name, i.e. as of current time.
-
 #### Data-modifying DDL
 DDL operation that leads to different query to achieve same result or when same result is not possible.
 
-#### Historical name
-Name as of some time in past.
-
 #### Inf
 Abbreviation for infinity. Technically a maximum possible value for `sys_trx_end`. 
+
+#### Past name
+Historical name as of some time in past. If name was not changed since that time, it will be equal to present name.
+
+#### Present name (alive name)
+Current table or column name, i.e. as of current time.
 
 #### sys_trx_end
 System Versioning special field. Contains marker of record's lifetime end (TRX_ID or timestamp).
