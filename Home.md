@@ -89,7 +89,7 @@ Any miscellaneous prefix that will help to identify commit topic quickly.
 5. close milestone.
 
 ## Misc
-When developing a new feature contribute tests for that feature too. But put feature and tests in different commits. So, PR should consists of two patches.
+When developing a new feature contribute tests for that feature too. But put feature and tests in different commits. So, PR should consist of two patches.
 
 ## Coding guidelines
 All code committed to trunk should conform to [MySQL General Development Guidelines](https://dev.mysql.com/doc/internals/en/general-development-guidelines.html).
