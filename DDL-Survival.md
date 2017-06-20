@@ -1,4 +1,4 @@
-**Revision: 1.99 (pre 2.0)**
+**Revision: 2.0**
 
 ## Introduction
 DDL Survival feature allows table history to survive DDL operations like ALTER TABLE, DROP TABLE, TRUNCATE TABLE
