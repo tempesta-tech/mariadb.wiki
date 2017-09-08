@@ -417,5 +417,3 @@ Abbreviation for Versioned Tracking Metadata (see below for description).
 
 #### VTMD range
 Time range of [trx_id_start, trx_id_end) of single VTMD record.
-
-## Notes
