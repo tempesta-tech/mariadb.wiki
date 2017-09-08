@@ -98,6 +98,7 @@ git tag -a versioning-V.0 natsys/V
 ```
 Fill message with modified info:
 * heading **#** characters removed;
+* version marker removed from header;
 * very long info text is shortened.
 
 Info examples may be viewed with command:
