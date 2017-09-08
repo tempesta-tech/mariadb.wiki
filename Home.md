@@ -109,7 +109,7 @@ git tag -n30
 ```
 git push --tags
 ```
-### 6. create release on GitHub from tag `versioning-V.0`
+### 6. [create release](https://github.com/tempesta-tech/mariadb/releases/new) on GitHub from tag `versioning-V.0`
 ### 7. close milestone
 
 ## Misc
