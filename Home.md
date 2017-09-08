@@ -105,8 +105,12 @@ Info examples may be viewed with command:
 ```
 git tag -n30
 ```
-### 5. create release on GitHub from tag `versioning-V.0`
-### 6. close milestone
+### 5. push tags
+```
+git push --tags
+```
+### 6. create release on GitHub from tag `versioning-V.0`
+### 7. close milestone
 
 ## Misc
 When developing a new feature contribute tests for that feature too. But put feature and tests in different commits. So, PR should consist of two patches.
