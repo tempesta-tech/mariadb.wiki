@@ -94,10 +94,12 @@ git push -u origin natsys/V
 ### 3. create release info [here](https://github.com/natsys/mariadb/wiki/Releases)
 ### 4. create tag `versioning-V.0` from `natsys/V`
 ```
+git tag -a natsys/V
 ```
 Fill message with modified info:
 * heading **#** characters removed;
-* very long info text shortened.
+* very long info text is shortened.
+
 Info examples may be viewed with command:
 ```
 git tag -n30
