@@ -83,8 +83,17 @@ Any miscellaneous prefix that will help to identify commit topic quickly.
 
 ## New version issuing
 1. create tag `base-V` from `natsys/base`;
+```
+git tag base-V natsys/base
+```
 2. create branch `natsys/V` from `natsys/trunk`;
+```
+git co -b natsys/V natsys/trunk
+git push -u origin natsys/V
+```
 3. create tag `versioning-V.0` from `natsys/V`;
+```
+```
 4. create release on GitHub from tag `versioning-V.0`;
 5. close milestone.
 
