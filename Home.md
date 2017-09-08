@@ -82,17 +82,17 @@ Fixes after upstream merge.
 Any miscellaneous prefix that will help to identify commit topic quickly.
 
 ## New version issuing
-1. create tag `base-V` from `natsys/base`;
+### 1. create tag `base-V` from `natsys/base`
 ```
 git tag base-V natsys/base
 ```
-2. create branch `natsys/V` from `natsys/trunk`;
+### 2. create branch `natsys/V` from `natsys/trunk`
 ```
 git co -b natsys/V natsys/trunk
 git push -u origin natsys/V
 ```
-3. create release info [here](https://github.com/natsys/mariadb/wiki/Releases);
-4. create tag `versioning-V.0` from `natsys/V`;
+### 3. create release info [here](https://github.com/natsys/mariadb/wiki/Releases)
+### 4. create tag `versioning-V.0` from `natsys/V`
 ```
 ```
 Fill message with modified info:
@@ -102,8 +102,8 @@ Info examples may be viewed with command:
 ```
 git tag -n30
 ```
-5. create release on GitHub from tag `versioning-V.0`;
-6. close milestone.
+### 5. create release on GitHub from tag `versioning-V.0`
+### 6. close milestone
 
 ## Misc
 When developing a new feature contribute tests for that feature too. But put feature and tests in different commits. So, PR should consist of two patches.
