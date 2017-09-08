@@ -95,6 +95,13 @@ git push -u origin natsys/V
 4. create tag `versioning-V.0` from `natsys/V`;
 ```
 ```
+Fill message with modified info:
+* heading **#** characters removed;
+* very long info text shortened.
+Info examples may be viewed with command:
+```
+git tag -n30
+```
 5. create release on GitHub from tag `versioning-V.0`;
 6. close milestone.
 
