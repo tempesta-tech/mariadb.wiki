@@ -207,9 +207,6 @@ Table B is renamed to B_t7
 ### Versioned `SHOW CREATE TABLE`
 Versioned SQL show command accepts `SYSTEM_TIME` expression to show table state in the past from corresponding VTMD record.
 
-### Error handling
-In DDL Survival mode in case any VTMD-related errors must lead original state recovery. I.e. the state before `ALTER` operation.
-
 ```sql
 show create table dept for system_time as of transaction 16684;
 +-------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
@@ -240,6 +237,9 @@ show create table dept;
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 WITH SYSTEM VERSIONING |
 +-------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 ```
+
+### Error handling
+In DDL Survival mode in case any VTMD-related errors must lead original state recovery. I.e. the state before `ALTER` operation.
 
 ## Part III: multi-schema SELECT
 Multi-schema SELECT allows to make single query across multiple history points of schema change.
