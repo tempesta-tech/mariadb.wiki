@@ -1,4 +1,4 @@
-**Revision: 2.0**
+**Revision: 2.1**
 
 ## Introduction
 DDL Survival feature allows table history to survive DDL operations like ALTER TABLE, DROP TABLE, TRUNCATE TABLE
@@ -8,6 +8,9 @@ and RENAME TABLE.
 #### 2.0
 * per-table *VTMD* instead of global `versioning_table_ddl`;
 * `frm_image` blob is depreciated in favor of *archive tables*.
+
+#### 2.1
+* **Error handling** section.
 
 ## Part I: archive tables for persistent history
 *Archive tables* are created on *history modifying DDL*. When such operation occurs all history is kept in originally schemed-table and all alive data goes to an altered table. Technically *archive table* is just renamed original table before DDL operation.
@@ -203,6 +206,9 @@ Table B is renamed to B_t7
 
 ### Versioned `SHOW CREATE TABLE`
 Versioned SQL show command accepts `SYSTEM_TIME` expression to show table state in the past from corresponding VTMD record.
+
+### Error handling
+In DDL Survival mode in case any VTMD-related errors must lead original state recovery. I.e. the state before `ALTER` operation.
 
 ```sql
 show create table dept for system_time as of transaction 16684;
