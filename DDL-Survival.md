@@ -12,6 +12,13 @@ and RENAME TABLE.
 #### 2.1
 * **Error handling** section.
 
+### Configuration
+DDL Survival mode is switched by `versioning_alter_history` global/session variable:
+
+```sql
+set versioning_alter_history = SURVIVE;
+```
+
 ## Part I: archive tables for persistent history
 *Archive tables* are created on *history modifying DDL*. When such operation occurs all history is kept in originally schemed-table and all alive data goes to an altered table. Technically *archive table* is just renamed original table before DDL operation.
 
