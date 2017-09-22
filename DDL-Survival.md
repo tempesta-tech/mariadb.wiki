@@ -98,7 +98,7 @@ VTMD is personal to one versioned table. There are as many VTMD tables as versio
 ### VTMD table name tracking
 Timepoints are marked by *t0, t1, ..., tN*. Each *tN* is in fact TRX_ID that references time value in VTQ.BEGIN_TIME.
 
-All operations on VTMD are done when `versioning_ddl_survival = ON`. Otherwise there will be no VTMD changes as well as no DDL survival tracking at all.
+All operations on VTMD are done when `versioning_alter_history = SURVIVE`. Otherwise there will be no VTMD changes as well as no DDL survival tracking at all.
 
 #### Table is created
 VTMD is created and new record is added with `start` marking table creation time, `end` = Inf, `name` is set to table name, `archive_name` is NULL.
@@ -119,7 +119,7 @@ VTMD is created and new record is added with `start` marking table creation time
 3. Last record (where `end` = Inf) `end` is set to drop time.
 
 ### VTMD recovery
-Table is altered and there is no VTMD or VTMD is empty. This may be the situation for example, when VTMD was dropped manually or table was created in mode `versioning_ddl_survival = OFF`.
+Table is altered and there is no VTMD or VTMD is empty. This may be the situation for example, when VTMD was dropped manually or table was created in non-survival mode.
 
 1. VTMD is created and new record is added with `start` set to table creation time (same as INFORMATION_SCHEMA.TABLES.CREATE_TIME), `end` = current_time(), `name` is set to table name (or previous name for rename), `archive_name` is NULL for rename or name of archive table for alter.
 
