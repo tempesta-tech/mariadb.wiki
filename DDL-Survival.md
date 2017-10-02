@@ -96,7 +96,7 @@ There are 3 types of operation that are tracked by VTMD:
 * column rename and/or reorder (see [part III](https://github.com/tempesta-tech/mariadb/wiki/DDL-Survival#part-iii-column-mapping-metadata-cmmd);
 * any data-modifying DDL.
 
-VTMD is personal to each versioned table. It is related to versioned table as *0..1-to-1*. I.e. every versioned table may have at most one VTMD table.
+VTMD is personal to each versioned table. It is related to versioned table as *0..1-to-1*: i.e. every versioned table may have at most one VTMD table.
 
 VTMD is named after its versioned table by adding `_vtmd` suffix. VTMD is versioned itself and can be queried with `SYSTEM_TIME` clause.
 
@@ -256,7 +256,7 @@ In DDL Survival mode in case any VTMD-related errors must lead original state re
 ## Part III: Column Mapping Metadata (CMMD)
 Column Mapping Metadata (CMMD) is special System Versioning table that helps to track down column order and name changes.
 
-CMMD like VTMD is personal to each versioned table. CMMD is related to VTMD as *0..1-to-1*. I.e. every VTMD table may have at most one CMMD table.
+CMMD like VTMD is personal to each versioned table. CMMD is related to VTMD as *0..1-to-1*: i.e. every VTMD table may have at most one CMMD table.
 
 ## Part IV: multi-schema SELECT
 Multi-schema SELECT allows to make single query across multiple history points of schema change.
