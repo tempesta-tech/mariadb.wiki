@@ -1,4 +1,4 @@
-**Revision: 2.1**
+**Revision: pre2.2**
 
 ## Introduction
 DDL Survival feature allows table history to survive DDL operations like ALTER TABLE, DROP TABLE, TRUNCATE TABLE
@@ -11,6 +11,9 @@ and RENAME TABLE.
 
 #### 2.1
 * **Error handling** section.
+
+#### 2.2
+* [Part III: Column Mapping Metadata (CMMD)](https://github.com/tempesta-tech/mariadb/wiki/DDL-Survival#part-iii-column-mapping-metadata-cmmd)
 
 ### Configuration
 DDL Survival mode is switched by `versioning_alter_history` global/session variable:
@@ -90,7 +93,7 @@ Versioned Tracking Metadata table (VTMD) is special System Versioning table that
 
 There are 3 types of operation that are tracked by VTMD:
 * table rename;
-* column rename;
+* column rename and/or reorder (see [part III](https://github.com/tempesta-tech/mariadb/wiki/DDL-Survival#part-iii-column-mapping-metadata-cmmd);
 * any data-modifying DDL.
 
 VTMD is personal to one versioned table. There are as many VTMD tables as versioned tables in database. VTMD is named after its versioned table by adding `_vtmd` suffix. VTMD is versioned itself and can be queried with `SYSTEM_TIME` clause.
@@ -249,6 +252,7 @@ show create table dept;
 In DDL Survival mode in case any VTMD-related errors must lead original state recovery. I.e. the state before `ALTER` operation.
 
 ## Part III: Column Mapping Metadata (CMMD)
+Column Mapping Metadata (CMMD) is special System Versioning table that helps to track down column order and name changes.
 
 ## Part IV: multi-schema SELECT
 Multi-schema SELECT allows to make single query across multiple history points of schema change.
@@ -364,7 +368,7 @@ select id, name from dept for system_time as of transaction 1503;
 frm_B is in effect from time of 1503 with names for table and columns as of that time.
 
 ### Historical range SELECT
-Historical range SELECT is `SYSTEM_TIME` query that selects history range across multiple schema changes that are stored in VTMD (see part II). The main difficulty with such queries is to track properly table and column renames as well as any corner cases when column is added, deleted or its type changed. This is part of System Versioning 2.0.
+Historical range SELECT is `SYSTEM_TIME` query that selects history range across multiple schema changes that are stored in VTMD (see [part II](https://github.com/tempesta-tech/mariadb/wiki/DDL-Survival#part-ii-versioned-tracking-metadata-vtmd)). The main difficulty with such queries is to track properly table and column renames as well as any corner cases when column is added, deleted or its type changed. This is part of System Versioning 2.0.
 
 #### Cursory algorithm of historical range SELECT
 1. for each versioned table split range to array of VTMD ranges;
@@ -428,7 +432,7 @@ System Versioning special field. Contains marker of record's lifetime end (TRX_I
 System Versioning special field. Contains marker of record's lifetime start (TRX_ID or timestamp).
 
 #### VTMD
-Abbreviation for Versioned Tracking Metadata (see below for description).
+Abbreviation for Versioned Tracking Metadata (see [above](https://github.com/tempesta-tech/mariadb/wiki/DDL-Survival#part-ii-versioned-tracking-metadata-vtmd) for description).
 
 #### VTMD range
 Time range of [trx_id_start, trx_id_end) of single VTMD record.
