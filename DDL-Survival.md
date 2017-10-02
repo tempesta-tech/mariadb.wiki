@@ -86,7 +86,7 @@ select *,sys_trx_start,sys_trx_end from dept_20161223_191443 for system_time all
 ```
 
 ## Part II: Versioned Tracking Metadata (VTMD)
-Versioned Tracking Metadata table (VTMD) is special System Versioning table that helps to transparently traverse tables schema changes in historical queries (see part IV for SELECT implementation). Thus it logically connects across time multiple archive tables of one versioned table (for *archive table* see part I).
+Versioned Tracking Metadata table (VTMD) is special System Versioning table that helps to transparently traverse tables schema changes in historical queries (see [part IV](https://github.com/tempesta-tech/mariadb/wiki/DDL-Survival#part-iv-multi-schema-select) for SELECT implementation). Thus it logically connects across time multiple archive tables of one versioned table (for *archive table* see [part I](https://github.com/tempesta-tech/mariadb/wiki/DDL-Survival#part-i-archive-tables-for-persistent-history)).
 
 There are 3 types of operation that are tracked by VTMD:
 * table rename;
