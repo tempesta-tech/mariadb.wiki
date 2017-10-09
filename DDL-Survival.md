@@ -260,6 +260,80 @@ CMMD like VTMD is personal to each versioned table. Every VTMD table may have at
 
 CMMD is named after corresponding versioned table by adding `_cmmd` suffix.
 
+### Example
+#### t0: Table A is created
+```sql
+create or replace table A (x int, y int, z int) with system versioning;
+```
+Table columns: x, y, z
+##### A_VTMD is created:
+| start | end | name | archive_name | col_map |
+|-------|-----|------|--------------|---------|
+| t0    | Inf | A    | NULL         | false   |
+
+#### t1: Column order changed
+```sql
+alter table A change z z int first;
+```
+Table columns: z, x, y
+##### A_VTMD is updated:
+| start | end | name | archive_name | col_map |
+|-------|-----|------|--------------|---------|
+| t0    | t1  | A    | A_t1         | true    |
+| t1    | Inf | A    | NULL         | NULL    |
+
+##### A_CMMD is created:
+**current** is column ID at time t0
+**later** is column ID at time t1
+| start | current  | later   |
+|-------|----------|---------|
+| t0    | 0        | 1       |
+| t0    | 1        | 2       |
+| t0    | 2        | 0       |
+
+#### t2: Column is renamed
+```sql
+alter table A change x x2 int;
+```
+Table columns: z, x2, y
+##### A_VTMD is updated:
+| start | end | name | archive_name | col_map |
+|-------|-----|------|--------------|---------|
+| t0    | t1  | A    | A_t1         | true    |
+| t1    | t2  | A    | NULL         | true    |
+| t2    | Inf | A    | NULL         | NULL    |
+
+##### A_CMMD is updated:
+| start | current  | later   |
+|-------|----------|---------|
+| t0    | 0        | 1       |
+| t0    | 1        | 2       |
+| t0    | 2        | 0       |
+| t1    | 1        | 1       |
+
+#### t3: Column order and name changed
+```sql
+alter table A change x2 x3 int after y;
+```
+Table columns: z, y, x3
+##### A_VTMD is updated:
+| start | end | name | archive_name | col_map |
+|-------|-----|------|--------------|---------|
+| t0    | t1  | A    | A_t1         | true    |
+| t1    | t2  | A    | A_t3         | true    |
+| t2    | t3  | A    | A_t3         | true    |
+| t3    | Inf | A    | NULL         | NULL    |
+
+##### A_CMMD is updated:
+| start | current  | later   |
+|-------|----------|---------|
+| t0    | 0        | 1       |
+| t0    | 1        | 2       |
+| t0    | 2        | 0       |
+| t1    | 1        | 1       |
+| t3    | 1        | 2       |
+| t3    | 2        | 1       |
+
 ## Part IV: multi-schema SELECT
 Multi-schema SELECT allows to make single query across multiple history points of schema change.
 
