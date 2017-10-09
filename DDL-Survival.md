@@ -283,8 +283,9 @@ Table columns: z, x, y
 | t1    | Inf | A    | NULL         | NULL    |
 
 ##### A_CMMD is created:
-**current** is column ID at time t0
-**later** is column ID at time t1
+* **current** is column ID at time t0;
+* **later** is column ID at time t1.
+
 | start | current  | later   |
 |-------|----------|---------|
 | t0    | 0        | 1       |
