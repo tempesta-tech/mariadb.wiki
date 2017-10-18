@@ -1,23 +1,23 @@
 # Development Guidelines
 ## Development branches
 ### Trunk
-#### natsys/trunk
+#### Branch name: trunk
 Main development branch. All development is accumulated into this branch.
 
 ### Trunk base
-#### natsys/base
+#### Branch name: base
 Upstream branch on which trunk is based. Updated when upstream commits are merged to trunk.
 
 ### Upstream fixes
-#### natsys/upstream
+#### Branch name: upstream
 General fixes compatible with upstream should be merged into this branch from where upstream developers can easily pick them.
 
 ### Misc features
-#### natsys/misc
+#### Branch name: misc
 All minor features not related to time-related SQL (f.ex. new option to a script) should be merged into this branch where they are left to upstream developer's consideration to accept or reject.
 
 ### Temporary ajustments
-#### natsys/undo
+#### Branch name: undo
 Adjustments that should be reverted back on upstream merge. F.ex. disabled tests.
 
 ### Release branches
@@ -25,15 +25,27 @@ Adjustments that should be reverted back on upstream merge. F.ex. disabled tests
 Each release, i.e the version publicly used should have its own branch to go through the stabilizing process (accumulate bug fixes, new features are generally prohibited). Release branches are named like this:
 
 ```
-natsys/1.0
-natsys/2.0
+release/1.0
+release/2.0
+...
 ```
 
-Bugfix releases are fixated inside release branches as tags with minor version counter (e.g. 1.1, 1.2, 2.1).
+Bugfix releases are defined inside release branches as tags with minor version counter:
+
+```
+versioning-0.1.0 (same as release/1.0)
+versioning-0.1.1
+versioning-0.1.2
+...
+```
 
 ### Developer branches
 
-Any developer can have his own personal fork where he can create as many branches as he wants. He can then issue pull requests to merge his branch into trunk. Commits that break the integrity of the product (produce compilation or runtime errors) should go to the private branch as a part of some development task. Upon the task completion before merging branch into trunk these conditions must be met:
+Developer branches are named by this scheme:
+
+<developer prefix>/<task number>/comment
+
+Upon the task completion before merging branch into trunk these conditions must be met:
 
 * branch is compilable;
 * main test suite completes without errors.
