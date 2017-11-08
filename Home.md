@@ -133,7 +133,7 @@ All code committed to trunk should conform to [MySQL General Development Guideli
 ## Bug report template:
 ```
 ### Reproduce
-SQL code with **or replace**, without result output. 
+SQL code with `or replace`, without result output. 
 
 ### Result
 Result output or textual description.
