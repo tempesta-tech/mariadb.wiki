@@ -141,6 +141,7 @@ Result output or textual description.
 
 ### Expected
 Result output or textual description.
+Optional for trivial cases.
 
 ### Notes
 If any, additional description is here.
