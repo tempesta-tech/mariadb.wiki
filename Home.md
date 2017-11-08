@@ -130,7 +130,7 @@ When developing a new feature contribute tests for that feature too. But put fea
 ## Coding guidelines
 All code committed to trunk should conform to [MySQL General Development Guidelines](https://dev.mysql.com/doc/internals/en/general-development-guidelines.html).
 
-## Bug report template:
+## Bug report template
 ```
 ### Reproduce
 SQL code reproducible several times (with `or replace` or drop statements),
