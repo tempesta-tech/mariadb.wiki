@@ -132,14 +132,17 @@ All code committed to trunk should conform to [MySQL General Development Guideli
 
 ## Bug report template:
 ```
-***Reproduce***
-...code here...
-***Result***
-...code here...
-***Expected***
-...code here...
+### Reproduce
+SQL code with **or replace**, without result output. 
 
-...description in english here...
+### Result
+Result output or textual description.
+
+### Expected
+Result output or textual description.
+
+### Notes
+If any, additional description is here.
 ```
 
 ## Links
