@@ -130,6 +130,18 @@ When developing a new feature contribute tests for that feature too. But put fea
 ## Coding guidelines
 All code committed to trunk should conform to [MySQL General Development Guidelines](https://dev.mysql.com/doc/internals/en/general-development-guidelines.html).
 
+Bug report template:
+`
+***Reproduce***
+...code here...
+***Result***
+...code here...
+***Expected***
+...code here...
+
+...description in english here...
+`
+
 ## Links
 * [HLD: SYSTEM VERSIONING FOR MARIADB](https://github.com/natsys/mariadb/blob/master/Docs/flashback/spec.txt)
 * [TR: SQL support for time-related information (PDF)](http://jtc1sc32.org/doc/N2401-2450/32N2439-text_for_ballot-PDTR_19075-2.pdf)
