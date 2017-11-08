@@ -131,7 +131,7 @@ When developing a new feature contribute tests for that feature too. But put fea
 All code committed to trunk should conform to [MySQL General Development Guidelines](https://dev.mysql.com/doc/internals/en/general-development-guidelines.html).
 
 Bug report template:
-`
+```
 ***Reproduce***
 ...code here...
 ***Result***
@@ -140,7 +140,7 @@ Bug report template:
 ...code here...
 
 ...description in english here...
-`
+```
 
 ## Links
 * [HLD: SYSTEM VERSIONING FOR MARIADB](https://github.com/natsys/mariadb/blob/master/Docs/flashback/spec.txt)
