@@ -63,6 +63,8 @@ Don't tell what you did (f.ex. with verbs 'made', 'coded', 'created', etc.), tel
 
 Commit message must start with capital letter and must not end with period. For multi-line messages leave second line blank.
 
+[More on commit messages](https://chris.beams.io/posts/git-commit/)
+
 ### General commit message format:
 PREFICES: Message [task refs]
 
