@@ -42,9 +42,31 @@ This is the most trivial example. Of course you can rum much more complicated
 historical queries.
 
 
+# Use cases
+
+There is good description of
+[Temporal Table Usage Scenarios](https://docs.microsoft.com/en-us/sql/relational-databases/tables/temporal-table-usage-scenarios)
+from Microsoft. In short the feauture is useful for:
+
+1. *Point-in-time recovery* - recover database state as of particular point
+   in time;
+
+1. Forensic discovery & legal requirements to store data for N years
+
+1. Data analysis (retrospective, trends etc.), e.g. to get your staff
+   information as of one year ago.
+
+
+# Difference from Flashback
+
+[MariaDB Flashback](https://mariadb.com/kb/en/library/flashback/) was
+instroduced in 10.2.4 and is based on binlogs, so it's limited by binlog
+size and has lower perfromance than System versioning. Also System versioning
+provides reach SQL syntax extensions for querying historical data.
+
+
 # References
 
-* [HLD: SYSTEM VERSIONING FOR MARIADB](https://github.com/natsys/mariadb/blob/master/Docs/flashback/spec.txt)
 * [TR: SQL support for time-related information (PDF)](http://jtc1sc32.org/doc/N2401-2450/32N2439-text_for_ballot-PDTR_19075-2.pdf)
 * [Temporal Table Usage Scenarios](https://msdn.microsoft.com/en-us/library/mt631669.aspx)
 * [TECHNICAL PREVIEW: TEMPORAL QUERYING WITH ASOF](https://www.youtube.com/watch?v=bUqcDbrlDaw)

@@ -1,4 +1,4 @@
-## VTQ table
+## mysql.transaction_registry table
 #### TRX_ID
 Transaction ID.
 
