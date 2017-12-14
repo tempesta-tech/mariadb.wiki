@@ -108,7 +108,7 @@ Note that `sys_trx_end` is added to primary key to make historical queries
 run faster.
 
 System versioned tables in MyISAM, since the engine doesn't have transactions,
-use timestamps for row versionsing:
+use timestamps for row versioning:
 
 ```sql
 > create table tm(x int primary key) engine=myisam with system versioning;
@@ -157,7 +157,7 @@ is used to specify live records:
 +---+----------------------------+----------------------------+
 ```
 
-`mysql.transaction\_registry` described below clearly shows the double-increment
+`mysql.transaction_registry` described below clearly shows the double-increment
 nature of transaction ID: if we query the table for just after the insertion
 from the example above, then we notice the record with two different IDs for
 the transaction:
@@ -193,14 +193,14 @@ before the transaction
 ```
 
 , then, to get MVCC-like view just before transaction 1291, we don't need to
-keep lists of concurrent transactions ever ran in the databse as the MVCC engine
+keep lists of concurrent transactions ever ran in the database as the MVCC engine
 does. Instead, we just compare `sys_trx_end` against the transaction ID passed
 as the query argument. See
 [Ordering of transactions](https://github.com/tempesta-tech/mariadb/wiki/Ordering-of-transactions)
 for more details about internal query algorithms.
 
 
-# mysql.transaction\_registry system table
+# mysql.transaction_registry system table
 
 The table tracks the whole transactions history and matches transaction IDs to
 appropriate timestamps as well as stores isolation level of each transaction
@@ -252,7 +252,7 @@ to transaction IDs in timestamp-based AS OF queries, e.g.:
 +---+
 ```
 
-In this example `mysql.transaction_registry` is firstly qeried to convert the
+In this example `mysql.transaction_registry` is firstly queried to convert the
 passed timestamp to a ID of last committed transaction before the timestamp,
 and next appropriate rows are fetched from `t` by transaction IDs.
 
@@ -279,7 +279,7 @@ anyhow:
 
 Besides querying and updating `mysql.transaction_registry` on InnoDB queries
 and DML operations, it's worth to note that SELECT and DML operators,
-such as INSERT, UPDATE and DELETE, against sytem versioned tables do somewhat
+such as INSERT, UPDATE and DELETE, against system versioned tables do somewhat
 more work that usual DML and queries.
 
 ## SELECT
@@ -345,7 +345,7 @@ E.g. monthly paritioning can be done by:
     partition pn as of current_timestamp);
 ```
 
-So history queries running against the table use early partition prunning for
+So history queries running against the table use early partition pruning for
 fetching data from relevant partitions only.
 
 
@@ -377,4 +377,4 @@ example shows:
 DDL survival feature is still in under development process and won't be included
 into MariaDB 10.3 release. Read
 [DDL survival](https://github.com/tempesta-tech/mariadb/wiki/DDL-Survival)
-for the feture design description.
+for the feature design description.
