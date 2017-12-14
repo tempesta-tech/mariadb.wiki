@@ -332,21 +332,63 @@ inserted into a database is persistent and special privileges are required to
 delete the historical data.
 
 
-# History partitioning
+# ALTER TABLE
 
-Since history data grows rapidly, it's wise to use data partitioning.
-E.g. monthly paritioning can be done by:
+You can add and drop system versioning property on a table:
 
 ```sql
-> create table tp (x int) with system versioning
-  partition by system_time interval 1 month (
-    partition p0 versioning,
-    partition p1 versioning,
-    partition pn as of current_timestamp);
+> show create table t \G
+*************************** 1. row ***************************
+       Table: t
+Create Table: CREATE TABLE `t` (
+  `x` int(11) NOT NULL,
+  `sys_trx_start` bigint(20) unsigned GENERATED ALWAYS AS ROW START,
+  `sys_trx_end` bigint(20) unsigned GENERATED ALWAYS AS ROW END,
+  PRIMARY KEY (`x`,`sys_trx_end`),
+  PERIOD FOR SYSTEM_TIME (`sys_trx_start`, `sys_trx_end`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 WITH SYSTEM VERSIONING
+
+> alter table t drop system versioning;
+> show create table t \G
+*************************** 1. row ***************************
+       Table: t
+Create Table: CREATE TABLE `t` (
+  `x` int(11) NOT NULL,
+  PRIMARY KEY (`x`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1
 ```
 
-So history queries running against the table use early partition pruning for
-fetching data from relevant partitions only.
+Also you can add or drop system versioning for columns separately:
+
+```sql
+> alter table t add column y int;
+> alter table t add system versioning;
+> set @@versioning_alter_history=keep;
+> alter table t modify y int without system versioning;
+> show create table t \G
+*************************** 1. row ***************************
+       Table: t
+Create Table: CREATE TABLE `t` (
+  `x` int(11) NOT NULL,
+  `y` int(11) DEFAULT NULL WITHOUT SYSTEM VERSIONING,
+  `sys_trx_start` bigint(20) unsigned GENERATED ALWAYS AS ROW START,
+  `sys_trx_end` bigint(20) unsigned GENERATED ALWAYS AS ROW END,
+  PRIMARY KEY (`x`,`sys_trx_end`),
+  PERIOD FOR SYSTEM_TIME (`sys_trx_start`, `sys_trx_end`)
+) ENGINE=InnoDB DEFAULT CHARSET=latin1 WITH SYSTEM VERSIONING
+```
+
+Now only changes in column `y` sill be tracked by the system versioning.
+**FIXME** This actually doesn't work, see
+[issue #401](https://github.com/tempesta-tech/mariadb/issues/401).
+
+Note usage; of `set @@versioning_alter_history=keep` command to keep
+historical system rows and subject them to ALTER TABLE. The default value
+`ERROR` of the variable doesn't allow you to alter table if it has some
+history, i.e. `alter table t modify y int without system versioning` from
+the example above would fail if `@@versioning_alter_history` isn't set to
+`KEEP` since there are history data in `t`. In `KEEP` mode added columns
+of history rows are filled with `NULL` values.
 
 
 # Foreign keys
@@ -370,6 +412,93 @@ example shows:
 |    1 |          1308 |        1311 |
 +------+---------------+-------------+
 ```
+
+
+# History partitioning
+
+Since history data grows rapidly, it's wise to use data partitioning.
+E.g. monthly paritioning can be done by:
+
+```sql
+> create table tp (x int) with system versioning
+  partition by system_time interval 1 month (
+    partition p0 versioning,
+    partition p1 versioning,
+    partition pn as of current_timestamp);
+```
+
+So history queries running against the table use early partition pruning for
+fetching data from relevant partitions only.
+
+
+# History purging
+
+Historical data can be deleted using special TRUNCATE statement and only if
+special priviledges were granted. Only whole history untill particular point
+in time can be purged, there is no opportunity to purge part of the history
+from the middle.
+
+```sql
+> select * from t for system_time all;
++------+---------------+----------------------+------+
+| x    | sys_trx_start | sys_trx_end          | y    |
++------+---------------+----------------------+------+
+|    1 |          2885 | 18446744073709551615 | NULL |
+|    1 |          2857 |                 2869 | NULL |
+|    1 |          2869 |                 2874 | NULL |
+|    1 |          2874 |                 2877 | NULL |
+|    1 |          2877 |                 2880 | NULL |
+|    1 |          2880 |                 2885 | NULL |
++------+---------------+----------------------+------+
+
+> truncate t to system_time timestamp '2017-12-14 19:13:12';
+
+> select * from t for system_time all;
++------+---------------+----------------------+------+
+| x    | sys_trx_start | sys_trx_end          | y    |
++------+---------------+----------------------+------+
+|    1 |          2885 | 18446744073709551615 | NULL |
+|    1 |          2874 |                 2877 | NULL |
+|    1 |          2877 |                 2880 | NULL |
+|    1 |          2880 |                 2885 | NULL |
++------+---------------+----------------------+------+
+
+> truncate t to system_time now();
+> select * from t for system_time all;
++------+---------------+----------------------+------+
+| x    | sys_trx_start | sys_trx_end          | y    |
++------+---------------+----------------------+------+
+|    1 |          2885 | 18446744073709551615 | NULL |
++------+---------------+----------------------+------+
+
+```
+
+Note that now it's impossible to purge historica data from a partitioned table.
+Please track [issue #403](https://github.com/tempesta-tech/mariadb/issues/403)
+for this feature.
+
+
+# Replication
+
+## InnoDB
+
+Remote InnoDB nodes in replication cluster, even with synchronous Galera
+replication, can have different current transaction IDs. Meantime, system
+versioning for InnoDB relies on transaction IDs, so it doesn't work with
+row based asynchronous replication or Galera replication. Asynchronous
+row based replication is implicitly converted to statement based
+replication, which works with system versioning.
+
+## MyISAM
+
+System versioned tables in MyISAM storage engine are just usual tables, so any
+type of replication works just fine with such tables.
+
+
+# Backup
+
+[MariaDB Backup](https://mariadb.com/kb/en/library/mariadb-backup-overview/)
+is fully compatible with system versioning.
 
 
 # DDL survival
