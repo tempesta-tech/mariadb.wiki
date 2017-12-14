@@ -485,9 +485,11 @@ for this feature.
 Remote InnoDB nodes in replication cluster, even with synchronous Galera
 replication, can have different current transaction IDs. Meantime, system
 versioning for InnoDB relies on transaction IDs, so it doesn't work with
-row based asynchronous replication or Galera replication. Asynchronous
-row based replication is implicitly converted to statement based
-replication, which works with system versioning.
+row based asynchronous replication (RBR) or Galera replication. Asynchronous
+statement based replication (SBR) is the only one replication type which
+works with system versioned tables. However, if asynchronous replication for
+InnoDB system versioned tables was configured in RBR mode, then it's
+automatically (implicitly) converted to SBR.
 
 ## MyISAM
 
