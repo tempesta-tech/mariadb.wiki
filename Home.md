@@ -32,13 +32,13 @@ query any of them:
 +------+---------------+-------------+
 ```
 
-Note the invisible columns `sys_trx_stat` and `sys_trx_end`. The columns contain
-transaction IDs for the appropriate row versions: `sys_trx_stat` describes which
+Note the invisible columns `sys_trx_start` and `sys_trx_end`. The columns contain
+transaction IDs for the appropriate row versions: `sys_trx_start` describes which
 transaction created the row version and `sys_trx_end` describes which
 transaction deleted the row version. Besides the new hidden columns, the example
 above uses `for system_time` syntax extension, which is also new.
 
-This is the most trivial example. Of course you can rum much more complicated
+This is the most trivial example. Of course you can run much more complicated
 historical queries.
 
 
@@ -46,7 +46,7 @@ historical queries.
 
 There is good description of
 [Temporal Table Usage Scenarios](https://docs.microsoft.com/en-us/sql/relational-databases/tables/temporal-table-usage-scenarios)
-from Microsoft. In short the feauture is useful for:
+from Microsoft. In short the feature is useful for:
 
 1. *Point-in-time recovery* - recover database state as of particular point
    in time;
@@ -60,8 +60,8 @@ from Microsoft. In short the feauture is useful for:
 # Difference from Flashback
 
 [MariaDB Flashback](https://mariadb.com/kb/en/library/flashback/) was
-instroduced in 10.2.4 and is based on binlogs, so it's limited by binlog
-size and has lower perfromance than System versioning. Also System versioning
+introduced in 10.2.4 and is based on binlogs, so it's limited by binlog
+size and has lower performance than System versioning. Also System versioning
 provides reach SQL syntax extensions for querying historical data.
 
 
