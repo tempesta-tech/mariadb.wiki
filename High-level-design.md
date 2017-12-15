@@ -482,10 +482,27 @@ for this feature.
 
 ## InnoDB
 
-Remote InnoDB nodes in replication cluster, even with synchronous Galera
-replication, can have different current transaction IDs. Meantime, system
-versioning for InnoDB relies on transaction IDs, so it doesn't work with
-row based asynchronous replication (RBR) or Galera replication. Asynchronous
+System versioning for InnoDB relies on transaction IDs. Meantime, remote InnoDB
+nodes in replication cluster, even with synchronous Galera replication, can have
+different current transaction IDs, so there is lemitations on which replication
+can be used with system versioning.
+
+### Galera replication
+
+Galera replication doesn't work with system versioning. Basically, history data
+from system versioned table can be replicated by Galera, but transaction IDs in
+the replicated data won't be correct and historical queryes will return wrong
+results.
+
+If you need Galera replication for a database having system versioned tables,
+it's recommended to purge whole history from all the system versioned tables,
+alter all the tables to switch off history tracking, and only after that start
+synchronous replication.
+
+### Asynchronous replication
+
+Row based asynchronous replication (RBR) also doesn't work with system
+versioning due to the same reasons as for Galera replication. Asynchronous
 statement based replication (SBR) is the only one replication type which
 works with system versioned tables. However, if asynchronous replication for
 InnoDB system versioned tables was configured in RBR mode, then it's
