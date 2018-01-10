@@ -80,11 +80,15 @@ System versioning for MariaDB is designed to satisfy following requirements:
    of a database node, so scenario for System version is to be deployed on
    an asynchronous slave dedicated to store the database history.
 
-1. Records must be versioned by transaction IDs since timestamps are unreliable.
+1. It's more convenient for a user to work with timestamps than with transaction
+   IDs, however timestamps are unreliable.
    Operating system doesn't guarantee that two calls of getting system time
    return strictly monotonically increasing time. They can return same time for
    two events that occur in a very close, but different times, or they can
    return even lower time for later event on a different CPUs.
+   Thus, system versioning uses timestamps by default, but a user can
+   require to use transaction ID for fine-grained versions controw (available
+   for InnoDB only).
 
 
 # System versioned tables
@@ -93,33 +97,62 @@ Each system versioned table is extended by two new hidden columns defining
 stored rows' versions. InnoDB table with system versioning looks as:
 
 ```sql
-> create table t(x int primary key) with system versioning;
+> create table t(x int primary key,
+                 sys_trx_start timestamp(6) as row start invisible,
+		 sys_trx_end timestamp(6) as row end invisible,
+		 period for system_time(sys_trx_start, sys_trx_end))
+                ) with system versioning;
 > desc t;
-+---------------+---------------------+------+-----+---------+-------+
-| Field         | Type                | Null | Key | Default | Extra |
-+---------------+---------------------+------+-----+---------+-------+
-| x             | int(11)             | NO   | PRI | NULL    |       |
-| sys_trx_start | bigint(20) unsigned | YES  |     | NULL    |       |
-| sys_trx_end   | bigint(20) unsigned | NO   | PRI | NULL    |       |
-+---------------+---------------------+------+-----+---------+-------+
++---------------+--------------+------+-----+---------+-----------+
+| Field         | Type         | Null | Key | Default | Extra     |
++---------------+--------------+------+-----+---------+-----------+
+| x             | int(11)      | NO   | PRI | NULL    |           |
+| sys_trx_start | timestamp(6) | NO   |     | NULL    | INVISIBLE |
+| sys_trx_end   | timestamp(6) | NO   | PRI | NULL    | INVISIBLE |
++---------------+--------------+------+-----+---------+-----------+
 ```
 
-Note that `sys_trx_end` is added to primary key to make historical queries
+Note that `sys_end` is added to primary key to make historical queries
 run faster.
 
+To create InnoDB table versioned by transaction ID you need to set
+global variable `system_versioning_transaction_registry`, which is
+false by default and prevents:
+```sql
+> set global system_versioning_transaction_registry=true;
+> create or replace table t(x int primary key,
+                            sys_trx_start bigint(20) unsigned as row start invisible,
+			    sys_trx_end bigint(20) unsigned as row end invisible,
+			    period for system_time(sys_trx_start, sys_trx_end)
+			   ) with system versioning;
+> desc t;
++---------------+---------------------+------+-----+---------+-----------+
+| Field         | Type                | Null | Key | Default | Extra     |
++---------------+---------------------+------+-----+---------+-----------+
+| x             | int(11)             | NO   | PRI | NULL    |           |
+| sys_trx_start | bigint(20) unsigned | YES  |     | NULL    | INVISIBLE |
+| sys_trx_end   | bigint(20) unsigned | NO   | PRI | NULL    | INVISIBLE |
++---------------+---------------------+------+-----+---------+-----------+
+
+```
+
 System versioned tables in MyISAM, since the engine doesn't have transactions,
-use timestamps for row versioning:
+always use timestamps for row versioning:
 
 ```sql
-> create table tm(x int primary key) engine=myisam with system versioning;
+> create table tm(x int primary key,
+                  sys_trx_start timestamp(6) as row start invisible,
+                  sys_trx_end timestamp(6) as row end invisible,
+                  period for system_time(sys_trx_start, sys_trx_end))
+                 ) engine=myisam with system versioning;
 > desc tm;
-+---------------+--------------+------+-----+---------+-------+
-| Field         | Type         | Null | Key | Default | Extra |
-+---------------+--------------+------+-----+---------+-------+
-| x             | int(11)      | NO   | PRI | NULL    |       |
-| sys_trx_start | timestamp(6) | YES  |     | NULL    |       |
-| sys_trx_end   | timestamp(6) | NO   | PRI | NULL    |       |
-+---------------+--------------+------+-----+---------+-------+
++---------------+--------------+------+-----+---------+-----------+
+| Field         | Type         | Null | Key | Default | Extra     |
++---------------+--------------+------+-----+---------+-----------+
+| x             | int(11)      | NO   | PRI | NULL    |           |
+| sys_trx_start | timestamp(6) | NO   |     | NULL    | INVISIBLE |
+| sys_trx_end   | timestamp(6) | NO   | PRI | NULL    | INVISIBLE |
++---------------+--------------+------+-----+---------+-----------+
 ```
 
 
@@ -136,7 +169,7 @@ counter is incremented twice for each transaction. The maximum value
 
 ```sql
 > insert into t values (1);
-> select * from t for system_time all;
+> select * from t,sys_trx_start,sys_trx_end for system_time all;
 +---+---------------+----------------------+
 | x | sys_trx_start | sys_trx_end          |
 +---+---------------+----------------------+
@@ -149,7 +182,7 @@ is used to specify live records:
 
 ```sql
 > insert into tm values (1);
-> select * from tm for system_time all;
+> select *,sys_trx_start,sys_trx_end from tm for system_time all;
 +---+----------------------------+----------------------------+
 | x | sys_trx_start              | sys_trx_end                |
 +---+----------------------------+----------------------------+
@@ -207,6 +240,10 @@ appropriate timestamps as well as stores isolation level of each transaction
 to satisfy MVCC-like history queries (read more on
 [Ordering of transactions](https://github.com/tempesta-tech/mariadb/wiki/Ordering-of-transactions)
 page).
+
+The table is required and used for transactions running against InnoDB tables
+with enabled transaction ID versioning. I.e. by default, if
+`system_versioning_transaction_registry` is `false`, the table isn't used.
 
 ```sql
 > desc mysql.transaction_registry;
@@ -342,8 +379,8 @@ You can add and drop system versioning property on a table:
        Table: t
 Create Table: CREATE TABLE `t` (
   `x` int(11) NOT NULL,
-  `sys_trx_start` bigint(20) unsigned GENERATED ALWAYS AS ROW START,
-  `sys_trx_end` bigint(20) unsigned GENERATED ALWAYS AS ROW END,
+  `sys_trx_start` bigint(20) unsigned GENERATED ALWAYS AS ROW START INVISIBLE,
+  `sys_trx_end` bigint(20) unsigned GENERATED ALWAYS AS ROW END INVISIBLE,
   PRIMARY KEY (`x`,`sys_trx_end`),
   PERIOD FOR SYSTEM_TIME (`sys_trx_start`, `sys_trx_end`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 WITH SYSTEM VERSIONING
@@ -362,7 +399,11 @@ Also you can add or drop system versioning for columns separately:
 
 ```sql
 > alter table t add column y int;
-> alter table t add system versioning;
+> alter table t
+  add column sys_trx_start bigint unsigned as row start invisible,
+  add column sys_trx_end bigint unsigned as row end invisible,
+  add period for system_time(sys_trx_start, sys_trx_end),
+  add system versioning;
 > set @@versioning_alter_history=keep;
 > alter table t modify y int without system versioning;
 > show create table t \G
@@ -371,16 +412,14 @@ Also you can add or drop system versioning for columns separately:
 Create Table: CREATE TABLE `t` (
   `x` int(11) NOT NULL,
   `y` int(11) DEFAULT NULL WITHOUT SYSTEM VERSIONING,
-  `sys_trx_start` bigint(20) unsigned GENERATED ALWAYS AS ROW START,
-  `sys_trx_end` bigint(20) unsigned GENERATED ALWAYS AS ROW END,
+  `sys_trx_start` bigint(20) unsigned GENERATED ALWAYS AS ROW START INVISIBLE,
+  `sys_trx_end` bigint(20) unsigned GENERATED ALWAYS AS ROW END INVISIBLE,
   PRIMARY KEY (`x`,`sys_trx_end`),
   PERIOD FOR SYSTEM_TIME (`sys_trx_start`, `sys_trx_end`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1 WITH SYSTEM VERSIONING
 ```
 
-Now only changes in column `y` sill be tracked by the system versioning.
-**FIXME** This actually doesn't work, see
-[issue #401](https://github.com/tempesta-tech/mariadb/issues/401).
+Now only changes in column `x` sill be tracked by the system versioning.
 
 Note usage; of `set @@versioning_alter_history=keep` command to keep
 historical system rows and subject them to ALTER TABLE. The default value
@@ -400,12 +439,16 @@ example shows:
 
 ```sql
 > create table p(x int unique key);
-> create table c(px int, foreign key(px) references p(x)) with system versioning;
+> create table c(px int, foreign key(px) references p(x),
+                 sys_trx_start timestamp(6) as row start invisible,
+		 sys_trx_end timestamp(6) as row end invisible,
+		 period for system_time(sys_trx_start, sys_trx_end))
+                ) with system versioning;
 > insert into p values(1);
 > insert into c values(1);
 > delete from c;
 > delete from p;
-> select * from c for system_time all;
+> select *,sys_trx_start,sys_trx_end from c for system_time all;
 +------+---------------+-------------+
 | px   | sys_trx_start | sys_trx_end |
 +------+---------------+-------------+
@@ -420,7 +463,11 @@ Since history data grows rapidly, it's wise to use data partitioning.
 E.g. monthly paritioning can be done by:
 
 ```sql
-> create table tp (x int) with system versioning
+> create table tp (x int,
+                   sys_trx_start timestamp(6) as row start invisible,
+		   sys_trx_end timestamp(6) as row end invisible,
+		   period for system_time(sys_trx_start, sys_trx_end))
+                  ) with system versioning
   partition by system_time interval 1 month (
     partition p0 versioning,
     partition p1 versioning,
@@ -439,7 +486,7 @@ in time can be purged, there is no opportunity to purge part of the history
 from the middle.
 
 ```sql
-> select * from t for system_time all;
+> select *,sys_trx_start,sys_trx_end from t for system_time all;
 +------+---------------+----------------------+------+
 | x    | sys_trx_start | sys_trx_end          | y    |
 +------+---------------+----------------------+------+
@@ -453,7 +500,7 @@ from the middle.
 
 > truncate t to system_time timestamp '2017-12-14 19:13:12';
 
-> select * from t for system_time all;
+> select *,sys_trx_start,sys_trx_end from t for system_time all;
 +------+---------------+----------------------+------+
 | x    | sys_trx_start | sys_trx_end          | y    |
 +------+---------------+----------------------+------+
@@ -464,7 +511,7 @@ from the middle.
 +------+---------------+----------------------+------+
 
 > truncate t to system_time now();
-> select * from t for system_time all;
+> select *,sys_trx_start,sys_trx_end from t for system_time all;
 +------+---------------+----------------------+------+
 | x    | sys_trx_start | sys_trx_end          | y    |
 +------+---------------+----------------------+------+
@@ -480,38 +527,16 @@ for this feature.
 
 # Replication
 
-## InnoDB
+System versioned tables in MyISAM and InnoDB with
+`system_versioning_transaction_registry=false` (by default) storage engines
+are just usual tables, so any type of replication works just fine with such
+tables.
 
-System versioning for InnoDB relies on transaction IDs. Meantime, remote InnoDB
-nodes in replication cluster, even with synchronous Galera replication, can have
-different current transaction IDs, so there is lemitations on which replication
-can be used with system versioning.
-
-### Galera replication
-
-Galera replication doesn't work with system versioning. Basically, history data
-from system versioned table can be replicated by Galera, but transaction IDs in
-the replicated data won't be correct and historical queryes will return wrong
-results.
-
-If you need Galera replication for a database having system versioned tables,
-it's recommended to purge whole history from all the system versioned tables,
-alter all the tables to switch off history tracking, and only after that start
-synchronous replication.
-
-### Asynchronous replication
-
-Row based asynchronous replication (RBR) also doesn't work with system
-versioning due to the same reasons as for Galera replication. Asynchronous
-statement based replication (SBR) is the only one replication type which
-works with system versioned tables. However, if asynchronous replication for
-InnoDB system versioned tables was configured in RBR mode, then it's
-automatically (implicitly) converted to SBR.
-
-## MyISAM
-
-System versioned tables in MyISAM storage engine are just usual tables, so any
-type of replication works just fine with such tables.
+However, System versioning for InnoDB with
+`system_versioning_transaction_registry=true` relies on transaction IDs.
+Meantime, nodes in a replication cluster can have different current
+transaction IDs, so only asynchronous statement based replication (SBR) works
+with system versioned tables using transaction IDs.
 
 
 # Backup
