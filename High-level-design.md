@@ -520,11 +520,6 @@ from the middle.
 
 ```
 
-Note that now it's impossible to purge historica data from a partitioned table.
-Please track [issue #403](https://github.com/tempesta-tech/mariadb/issues/403)
-for this feature.
-
-
 # Replication
 
 System versioned tables in MyISAM and InnoDB with
