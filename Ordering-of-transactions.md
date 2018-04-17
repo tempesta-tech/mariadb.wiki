@@ -14,11 +14,11 @@ Timestamps for *begin*, *commit* events on physical time scale. Events are loose
 
 ## Algorithms
 ### Functions
-#### VTQ_COMMIT_ID(TRX_ID)
-Return `COMMIT_ID` by `TRX_ID` from VTQ.
+#### TRT_COMMIT_ID(TRX_ID)
+Return `COMMIT_ID` by `TRX_ID` from TRT.
 
-#### VTQ_ISO_LEVEL(TRX_ID)
-Return `ISO_LEVEL` by `TRX_ID` from VTQ.
+#### TRT_ISO_LEVEL(TRX_ID)
+Return `ISO_LEVEL` by `TRX_ID` from TRT.
 
 #### TRX_SEES(TRX_ID1, TRX_ID0)
 Return **true** if **TX1** sees **TX0** and **TRX_ID1** != **TRX_ID0**. Where **TX1**, **TX0** transactions corresponding to **TRX_ID1**, **TRX_ID0**.
@@ -27,9 +27,9 @@ Return **true** if **TX1** sees **TX0** and **TRX_ID1** != **TRX_ID0**. Where **
 create function TRX_SEES(TRX_ID1 bigint unsigned, TRX_ID0 bigint unsigned)
 returns bool
 begin
-    declare COMMIT_ID1 bigint unsigned default VTQ_COMMIT_ID(TRX_ID1);
-    declare COMMIT_ID0 bigint unsigned default VTQ_COMMIT_ID(TRX_ID0);
-    declare ISO_LEVEL1 enum('RR', 'RC') default VTQ_ISO_LEVEL(TRX_ID1);
+    declare COMMIT_ID1 bigint unsigned default TRT_COMMIT_ID(TRX_ID1);
+    declare COMMIT_ID0 bigint unsigned default TRT_COMMIT_ID(TRX_ID0);
+    declare ISO_LEVEL1 enum('RR', 'RC') default TRT_ISO_LEVEL(TRX_ID1);
 
     # Trivial case: TX1 started after TX0 committed
     if TRX_ID1 > COMMIT_ID0 then
@@ -82,13 +82,13 @@ where
 1. Get **TRX_ID0** corresponding to latest commit not later than **TS0**:
     ```sql
     select TRX_ID, COMMIT_ID, max(COMMIT_TS)
-    from VTQ
+    from TRT
     where COMMIT_TS <= TS0
     into (TRX_ID0, COMMIT_ID0, COMMIT_TS0);
     ```
     **COMMIT_ID0** is not used directly in these algorithms (since it can be acquired by **TRX_ID0**), though it is used in implementation as optimization of `TRX_SEES()` function.
 
-    If there are multiple VTQ records at **COMMIT_TS0**, then select one corresponding to `max(COMMIT_ID)`.
+    If there are multiple TRT records at **COMMIT_TS0**, then select one corresponding to `max(COMMIT_ID)`.
 
     Note, that there is no need in time-jitter corrections as **COMMIT_ID** is protected from time-jitter effects. Transactions after **TS0** affected by time-jitter will have **COMMIT_ID** lower than **COMMIT_ID0** in any case.
 
@@ -132,22 +132,22 @@ select * from versioned for system_time between timestamp TS0 and timestamp TS1;
 1. Get **TRX_ID0** corresponding to earliest commit not earlier than **TS0**:
     ```sql
     select TRX_ID, COMMIT_ID, min(COMMIT_TS)
-    from VTQ
+    from TRT
     where COMMIT_TS >= TS0
     into (TRX_ID0, COMMIT_ID0, COMMIT_TS0);
     ```
 
-    If there are multiple VTQ records at **COMMIT_TS0**, then select one corresponding to `min(COMMIT_ID)`.
+    If there are multiple TRT records at **COMMIT_TS0**, then select one corresponding to `min(COMMIT_ID)`.
 
 2. Get **TRX_ID1** corresponding to latest commit not later than **TS1**:
     ```sql
     select TRX_ID, COMMIT_ID, max(COMMIT_TS)
-    from VTQ
+    from TRT
     where COMMIT_TS <= TS1
     into (TRX_ID1, COMMIT_ID1, COMMIT_TS0);
     ```
 
-    If there are multiple VTQ records at **COMMIT_TS0**, then select one corresponding to `max(COMMIT_ID)`.
+    If there are multiple TRT records at **COMMIT_TS0**, then select one corresponding to `max(COMMIT_ID)`.
 
 3. Use transaction-based *FROM .. TO* or *BETWEEN .. AND* query:
     ```sql
