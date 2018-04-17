@@ -108,7 +108,7 @@ VTMD is named after corresponding versioned table by adding `_vtmd` suffix. VTMD
 * col_renames: blob with new -> old column name mappings.
 
 ### VTMD table name tracking
-Timepoints are marked by *t0, t1, ..., tN*. Each *tN* is in fact TRX_ID that references time value in VTQ.BEGIN_TIME.
+Timepoints are marked by *t0, t1, ..., tN*. Each *tN* is in fact TRX_ID that references time value in TRT.BEGIN_TIME.
 
 All operations on VTMD are done when `versioning_alter_history = SURVIVE`. Otherwise there will be no VTMD changes as well as no DDL survival tracking at all.
 
@@ -380,7 +380,7 @@ begin
         end if;
         # translate column names via mapping in `col_rename`
         set COL_NAMES= TRANSLATE_COL_NAMES(COL_NAMES, COL_MAP);
-        if VTQ_COMMIT_TS(trx_id_start) < AS_OF_TIME then
+        if TRT_COMMIT_TS(trx_id_start) < AS_OF_TIME then
             call USE_FRM(frm);
             leave DDL_SCHEMA_MODE_1_PROC;
         end if;
@@ -394,7 +394,7 @@ end
 1. find DDL record where trx_id_end = TRX_ID and name = TABLE_NAME;
 2. if there is no such record, if this is first iteration then use frm from file, otherwise return error;
 3. translate column names via mapping in `col_rename`;
-4. if VTQ_COMMIT_TS(trx_id_start) < AS_OF_TIME then return record;
+4. if TRT_COMMIT_TS(trx_id_start) < AS_OF_TIME then return record;
 5. if `old_name` is not NULL, set TABLE_NAME = `old_name`;
 6. set TRX_ID = trx_id_start; goto 1.
 
@@ -424,8 +424,8 @@ begin
     from DDL
     where
         name = TABLE_NAME and
-        VTQ_COMMIT_TS(trx_id_start) < AS_OF_TIME and
-        AS_OF_TIME <= VTQ_COMMIT_TS(trx_id_end);
+        TRT_COMMIT_TS(trx_id_start) < AS_OF_TIME and
+        AS_OF_TIME <= TRT_COMMIT_TS(trx_id_end);
     into FRM;
 
     if found_rows() = 0 then
@@ -437,7 +437,7 @@ end
 ```
 
 0. input parameters TABLE_NAME, AS_OF_TIME;
-1. find DDL record where name = TABLE_NAME and VTQ_COMMIT_TS(trx_id_start) < AS_OF_TIME and AS_OF_TIME <= VTQ_COMMIT_TS(trx_id_end);
+1. find DDL record where name = TABLE_NAME and TRT_COMMIT_TS(trx_id_start) < AS_OF_TIME and AS_OF_TIME <= TRT_COMMIT_TS(trx_id_end);
 2. return record.
 
 No column name translation needed since past table name is used with past column names.
