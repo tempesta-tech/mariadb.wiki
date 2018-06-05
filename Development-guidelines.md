@@ -130,7 +130,7 @@ git push --tags
 When developing a new feature contribute tests for that feature too. But put feature and tests in different commits. So, PR should consist of two patches.
 
 ## Coding guidelines
-All code committed to trunk should conform to [MySQL General Development Guidelines](https://dev.mysql.com/doc/internals/en/general-development-guidelines.html).
+All code committed to trunk should conform to [MySQL General Development Guidelines](https://dev.mysql.com/doc/dev/mysql-server/latest/PAGE_CODING_GUIDELINES.html).
 
 ## Bug report template
 ```
