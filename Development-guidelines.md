@@ -150,6 +150,7 @@ If any, additional description is here.
 ```
 
 ## Links
+* [MariaDB: Getting Started for Developers](https://mariadb.org/get-involved/getting-started-for-developers/)
 * [MySQL Internals Manual](https://dev.mysql.com/doc/internals/en/)
 * [handler Class Reference](http://mingxinglai.com/mysql56-annotation/classhandler.html)
 
